@@ -1,0 +1,11 @@
+{
+  // Cloudflare hosting: publishes the built store. The name must match the project's name
+  // in the Cloudflare dashboard.
+  "name": "wiztech",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./client/dist",
+    // Pages such as /shop exist only inside the app, so an address that is not a file opens it.
+    "not_found_handling": "single-page-application"
+  }
+}

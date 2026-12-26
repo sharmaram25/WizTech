@@ -104,15 +104,16 @@ Turn on Google under **Authentication > Sign In / Providers** in Supabase. Email
 
 ## Put it online
 
-The build is plain files, so any static host works. On Cloudflare Pages, connect this repository and use:
+The store runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/static-assets/). `wrangler.jsonc` tells Cloudflare what to publish.
 
-| Setting | Value |
-| --- | --- |
-| Build command | `npm run build` |
-| Output folder | `client/dist` |
-| Environment variables | `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`, as in `client/.env` |
+1. In Cloudflare, open **Workers & Pages**, create an application and import this repository. Name it `wiztech`, or change `name` in `wrangler.jsonc` to match.
+2. Use `npm run build` as the build command and `npx wrangler deploy` as the deploy command.
+3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as **build** variables, with the values in `client/.env`. Then deploy.
+4. In Supabase, open **Authentication > URL Configuration**. Set the site URL to the new address, and add the same address with `/**` at the end to the redirect URLs. Sign-up and password reset emails need both.
 
-Then add the new address to **Authentication > URL Configuration** in Supabase: as the site URL, and with `/**` at the end in the redirect URLs.
+Every push to `main` then updates the live store.
+
+The build is plain files, so other static hosts work too. Publish `client/dist`, and send addresses that are not files to `index.html`.
 
 ## Rebrand it
 

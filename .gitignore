@@ -37,6 +37,4 @@ coverage/
 # Misc
 .cache/
 .temp/
-
-# Left over from the old API, not used
-server/
+.wrangler/
