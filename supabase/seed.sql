@@ -1,0 +1,1082 @@
+-- Sample store for the demo: products, people, reviews, community, journal and jobs.
+-- Safe to run again: rows that exist are left alone, and blank photo colours are filled in.
+--
+-- The people are invented. Their addresses end in .example, which can never receive mail,
+-- and none of them has a password, so nobody can sign in as them. The README explains how
+-- to give one a password for a demo. Photos are served by Unsplash.
+--
+-- Written as plain statements on purpose. The Supabase SQL Editor rejected a version whose
+-- text had SQL keywords in front of ordinary words, so avoid that in the sample text.
+
+-- Catalogue ---------------------------------------------------------------------
+
+insert into public.categories (name, slug, sort_order) values
+  ('Smartphones', 'smartphones', 1),
+  ('Computers', 'computers', 2),
+  ('Smart TVs', 'smart-tvs', 3),
+  ('Wearables', 'wearables', 4),
+  ('Audio', 'audio', 5),
+  ('Cameras', 'cameras', 6),
+  ('Gaming', 'gaming', 7),
+  ('Smart Home', 'smart-home', 8),
+  ('Accessories', 'accessories', 9),
+  ('Software', 'software', 10)
+on conflict do nothing;
+
+update public.categories set
+  sort_order = case slug
+    when 'smartphones' then 1
+    when 'computers' then 2
+    when 'smart-tvs' then 3
+    when 'wearables' then 4
+    when 'audio' then 5
+    when 'cameras' then 6
+    when 'gaming' then 7
+    when 'smart-home' then 8
+    when 'accessories' then 9
+    when 'software' then 10
+    else sort_order end,
+  image_url = case slug
+    when 'smartphones' then 'https://images.unsplash.com/photo-1567581935884-3349723552ca?w=900&q=75&auto=format&fit=crop'
+    when 'computers' then 'https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=900&q=75&auto=format&fit=crop'
+    when 'smart-tvs' then 'https://images.unsplash.com/photo-1577979749830-f1d742b96791?w=900&q=75&auto=format&fit=crop'
+    when 'wearables' then 'https://images.unsplash.com/photo-1557438159-51eec7a6c9e8?w=900&q=75&auto=format&fit=crop'
+    when 'audio' then 'https://images.unsplash.com/photo-1613040809024-b4ef7ba99bc3?w=900&q=75&auto=format&fit=crop'
+    when 'cameras' then 'https://images.unsplash.com/photo-1507582020474-9a35b7d455d9?w=900&q=75&auto=format&fit=crop'
+    when 'gaming' then 'https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?w=900&q=75&auto=format&fit=crop'
+    when 'smart-home' then 'https://images.unsplash.com/photo-1545259741-2ea3ebf61fa3?w=900&q=75&auto=format&fit=crop'
+    when 'accessories' then 'https://images.unsplash.com/photo-1595225476474-87563907a212?w=900&q=75&auto=format&fit=crop'
+    when 'software' then 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&q=75&auto=format&fit=crop'
+    end,
+  tone = case slug
+    when 'smartphones' then '#670602'
+    when 'computers' then '#030404'
+    when 'smart-tvs' then '#161f33'
+    when 'wearables' then '#000000'
+    when 'audio' then '#fea98b'
+    when 'cameras' then '#86b8ca'
+    when 'gaming' then '#8861b3'
+    when 'smart-home' then '#b6b5b4'
+    when 'accessories' then '#f2f3f4'
+    when 'software' then '#4a4c52'
+    end
+where image_url is null;
+
+insert into public.products (
+  slug, category_id, name, description, price, compare_at_price, stock, is_featured, images, features, specifications
+) values
+  ('wizphone-pro-x', (select id from public.categories where slug = 'smartphones'), 'WizPhone Pro X',
+   'Our flagship phone. A bright 6.7-inch display, a triple camera that handles low light well, and a battery that comfortably lasts the day.',
+   109990.00, 124990.00, 42, true,
+   array['https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?w=900&q=75&auto=format&fit=crop',
+         'https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=900&q=75&auto=format&fit=crop'],
+   array['6.7-inch 120 Hz AMOLED display', '108 MP triple camera', 'Full-day 5000 mAh battery', 'Five years of updates'],
+   '{"Display": "6.7-inch AMOLED, 120 Hz", "Memory": "12 GB", "Storage": "256 GB", "Camera": "108 MP + 12 MP + 12 MP", "Battery": "5000 mAh"}'),
+  ('wizphone-lite', (select id from public.categories where slug = 'smartphones'), 'WizPhone Lite',
+   'The essentials, done properly. A light phone with a sharp screen, a dependable camera and fast charging.',
+   24990.00, null, 120, false,
+   array['https://images.unsplash.com/photo-1585060544812-6b45742d762f?w=900&q=75&auto=format&fit=crop'],
+   array['6.1-inch display', '50 MP main camera', 'Charges to 60% in 30 minutes'],
+   '{"Display": "6.1-inch OLED, 60 Hz", "Memory": "6 GB", "Storage": "128 GB", "Battery": "4200 mAh"}'),
+  ('wizbook-air-14', (select id from public.categories where slug = 'computers'), 'WizBook Air 14',
+   'A thin, quiet laptop for work and study. It wakes instantly and runs for a full working day on one charge.',
+   89990.00, null, 35, true,
+   array['https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=900&q=75&auto=format&fit=crop'],
+   array['14-inch 2.5K display', 'Fanless and silent', 'Up to 16 hours of battery life', 'Weighs 1.2 kg'],
+   '{"Display": "14-inch, 2560 x 1600", "Memory": "16 GB", "Storage": "512 GB SSD", "Weight": "1.2 kg", "Ports": "2 x USB-C, 1 x USB-A"}'),
+  ('wizpad-ultra', (select id from public.categories where slug = 'computers'), 'WizPad Ultra',
+   'A large tablet with a pen for drawing, notes and films. Add a keyboard and it covers most of what a laptop does.',
+   69990.00, 76990.00, 28, true,
+   array['https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=900&q=75&auto=format&fit=crop'],
+   array['12.4-inch display', 'Pen included', 'Four speakers'],
+   '{"Display": "12.4-inch LCD, 120 Hz", "Memory": "8 GB", "Storage": "256 GB", "Battery": "10,000 mAh"}'),
+  ('wiztv-ultra-65', (select id from public.categories where slug = 'smart-tvs'), 'WizTV Ultra 65',
+   'A 65-inch 4K television with deep blacks and clear sound. Mounts flush to the wall with the bracket in the box.',
+   149990.00, 184990.00, 14, true,
+   array['https://images.unsplash.com/photo-1567690187548-f07b1d7bf5a9?w=900&q=75&auto=format&fit=crop',
+         'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=900&q=75&auto=format&fit=crop'],
+   array['65-inch 4K OLED', 'Wall bracket included', 'Four HDMI ports', 'Voice remote'],
+   '{"Screen size": "165 cm (65 inches)", "Resolution": "3840 x 2160", "Refresh rate": "120 Hz", "HDMI ports": "4"}'),
+  ('wiztv-43', (select id from public.categories where slug = 'smart-tvs'), 'WizTV 43',
+   'A compact 4K television for bedrooms and smaller living rooms, with the popular streaming apps built in.',
+   31990.00, null, 60, false,
+   array['https://images.unsplash.com/photo-1461151304267-38535e780c79?w=900&q=75&auto=format&fit=crop'],
+   array['43-inch 4K display', 'Streaming apps built in', 'Three HDMI ports'],
+   '{"Screen size": "109 cm (43 inches)", "Resolution": "3840 x 2160", "Refresh rate": "60 Hz", "HDMI ports": "3"}'),
+  ('wizwatch-elite', (select id from public.categories where slug = 'wearables'), 'WizWatch Elite',
+   'Tracks your heart rate, sleep and workouts, and shows calls and messages at a glance.',
+   32990.00, null, 75, true,
+   array['https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=900&q=75&auto=format&fit=crop',
+         'https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=900&q=75&auto=format&fit=crop'],
+   array['Heart rate and sleep tracking', 'Built-in GPS', 'Swim-proof to 50 m', 'Always-on display'],
+   '{"Case": "44 mm aluminium", "Water resistance": "50 m", "Battery": "Up to 36 hours", "GPS": "Yes"}'),
+  ('wizwatch-lite', (select id from public.categories where slug = 'wearables'), 'WizWatch Lite',
+   'A slim everyday watch with step, sleep and heart rate tracking, and a battery that lasts a week.',
+   8999.00, 10999.00, 8, false,
+   array['https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=900&q=75&auto=format&fit=crop'],
+   array['Seven-day battery', 'Swappable straps', 'Step, sleep and heart rate tracking'],
+   '{"Case": "40 mm", "Water resistance": "30 m", "Battery": "Up to 7 days"}'),
+  ('wizsound-studio', (select id from public.categories where slug = 'audio'), 'WizSound Studio',
+   'Over-ear wireless headphones with noise cancelling and soft cushions for long listening.',
+   22990.00, 27990.00, 54, true,
+   array['https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=900&q=75&auto=format&fit=crop'],
+   array['Active noise cancelling', 'Up to 40 hours of playback', 'Folds flat'],
+   '{"Type": "Over-ear, wireless", "Battery": "Up to 40 hours", "Weight": "250 g", "Charging": "USB-C"}'),
+  ('wizbuds-pro', (select id from public.categories where slug = 'audio'), 'WizBuds Pro',
+   'Small wireless earbuds with a secure fit. The case holds three more full charges.',
+   14990.00, null, 95, false,
+   array['https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?w=900&q=75&auto=format&fit=crop'],
+   array['Noise cancelling', 'Up to 24 hours with the case', 'Splash resistant'],
+   '{"Type": "In-ear, wireless", "Battery": "6 hours, 24 with case", "Water resistance": "IPX4"}'),
+  ('wizsound-wired', (select id from public.categories where slug = 'audio'), 'WizSound Wired',
+   'Lightweight on-ear headphones with a cable. Nothing to charge and nothing to pair.',
+   1999.00, null, 0, false,
+   array['https://images.unsplash.com/photo-1583394838336-acd977736f90?w=900&q=75&auto=format&fit=crop'],
+   array['3.5 mm cable', 'Padded headband', 'Weighs 160 g'],
+   '{"Type": "On-ear, wired", "Cable": "1.2 m, 3.5 mm", "Weight": "160 g"}'),
+  ('wizhome-smart-lock', (select id from public.categories where slug = 'smart-home'), 'WizHome Smart Lock',
+   'Lock and unlock your door with your phone, and share a temporary key with guests. Fits over your existing lock.',
+   17990.00, null, 40, false,
+   array['https://images.unsplash.com/photo-1558002038-1055907df827?w=900&q=75&auto=format&fit=crop'],
+   array['Keeps your existing lock and keys', 'Share temporary keys', 'Locks itself when you leave'],
+   '{"Power": "4 x AA batteries", "Connection": "Bluetooth and Wi-Fi", "Installation": "About 10 minutes"}'),
+  ('wizkeys-wireless', (select id from public.categories where slug = 'accessories'), 'WizKeys Wireless Keyboard',
+   'A low, quiet keyboard that pairs with three devices and switches between them with one key.',
+   5999.00, null, 130, false,
+   array['https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=900&q=75&auto=format&fit=crop'],
+   array['Pairs with three devices', 'Quiet keys', 'Three months on one charge'],
+   '{"Layout": "Compact", "Connection": "Bluetooth", "Charging": "USB-C"}'),
+  ('wizmouse', (select id from public.categories where slug = 'accessories'), 'WizMouse',
+   'A comfortable wireless mouse that suits either hand.',
+   1999.00, null, 210, false,
+   array['https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=900&q=75&auto=format&fit=crop'],
+   array['Suits either hand', 'Silent click', 'One-year battery'],
+   '{"Connection": "2.4 GHz receiver", "Power": "1 x AA battery", "Weight": "85 g"}'),
+  ('wizos-desktop', (select id from public.categories where slug = 'software'), 'WizOS Desktop',
+   'A fast, tidy operating system for your PC, with automatic backups and free updates.',
+   8999.00, null, 999, false,
+   array['https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&q=75&auto=format&fit=crop'],
+   array['Automatic backups', 'Free updates', 'Use on up to two PCs'],
+   '{"Licence": "Two devices", "Delivery": "Download", "Requires": "8 GB memory, 64 GB storage"}')
+on conflict (slug) do nothing;
+
+-- The newest arrivals, in the order the home page shows them.
+insert into public.products (
+  slug, category_id, name, description, price, compare_at_price, stock, is_featured, images, features, specifications, created_at
+) values
+  ('wizvision-vr', (select id from public.categories where slug = 'gaming'), 'WizVision VR',
+   'Step inside. A light, cable-free headset with crisp optics and hand tracking.',
+   37990.00, null, 20, true,
+   array['https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=900&q=75&auto=format&fit=crop'],
+   array['No cables', 'Hand tracking', 'Fits over glasses'],
+   '{"Resolution":"2064 x 2208 per eye","Refresh rate":"120 Hz","Battery":"2.5 hours"}', now() - interval '1 hours'),
+  ('wizkeys-colour', (select id from public.categories where slug = 'gaming'), 'WizKeys Colour',
+   'A mechanical keyboard with keycaps worth showing off, and switches you can feel.',
+   8999.00, null, 38, false,
+   array['https://images.unsplash.com/photo-1595225476474-87563907a212?w=900&q=75&auto=format&fit=crop'],
+   array['Double-shot keycaps', 'Linear switches', 'Aluminium plate'],
+   '{"Keys":"87","Switches":"Linear","Connection":"USB-C"}', now() - interval '2 hours'),
+  ('wizfly-explorer', (select id from public.categories where slug = 'cameras'), 'WizFly Explorer',
+   'Steady 4K footage in real wind, with sensors on every side so it does not find the trees first.',
+   74990.00, null, 11, true,
+   array['https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=900&q=75&auto=format&fit=crop'],
+   array['4K camera on a gimbal', 'Obstacle sensors', '34 minutes of flight'],
+   '{"Camera":"4K, 60 fps","Flight":"34 minutes","Range":"8 km","Weight":"895 g"}', now() - interval '3 hours'),
+  ('wizplay-controller', (select id from public.categories where slug = 'gaming'), 'WizPlay Controller',
+   'Textured grips, precise sticks and forty hours between charges. Works with PC, phone and TV.',
+   4999.00, null, 120, true,
+   array['https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?w=900&q=75&auto=format&fit=crop'],
+   array['40-hour battery', 'Works with PC, phone and TV', 'Mappable back buttons'],
+   '{"Connection":"Bluetooth and USB-C","Battery":"40 hours","Weight":"265 g"}', now() - interval '4 hours'),
+  ('wizphone-edge', (select id from public.categories where slug = 'smartphones'), 'WizPhone Edge',
+   'A display that runs right to the rim, tuned for film and games, with stereo speakers that fill a room.',
+   79990.00, null, 31, true,
+   array['https://images.unsplash.com/photo-1567581935884-3349723552ca?w=900&q=75&auto=format&fit=crop'],
+   array['Edge-to-edge 6.8-inch display', 'Stereo speakers', 'Charges in 40 minutes'],
+   '{"Display":"6.8-inch OLED, 144 Hz","Memory":"12 GB","Storage":"256 GB","Battery":"5200 mAh"}', now() - interval '5 hours'),
+  ('wizpack-leather', (select id from public.categories where slug = 'accessories'), 'WizPack Leather',
+   'Full-grain leather that looks better every year, with room for a tablet and a day out.',
+   12990.00, 15990.00, 13, false,
+   array['https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?w=900&q=75&auto=format&fit=crop'],
+   array['Full-grain leather', 'Fits 13-inch laptops', 'Brass hardware'],
+   '{"Volume":"12 l","Weight":"1.1 kg","Laptop":"Up to 13 inches"}', now() - interval '6 hours'),
+  ('wizlens-35', (select id from public.categories where slug = 'cameras'), 'WizLens 35',
+   'A bright 35 mm lens for people, streets and low light.',
+   35990.00, null, 19, false,
+   array['https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=900&q=75&auto=format&fit=crop'],
+   array['Bright f/1.4 aperture', 'Silent focus', 'Weather sealed'],
+   '{"Focal":"35 mm","Aperture":"f/1.4","Weight":"590 g"}', now() - interval '7 hours'),
+  ('wizsound-pop', (select id from public.categories where slug = 'audio'), 'WizSound Pop',
+   'Big, bright headphones that refuse to blend in. Swap the cushions to change the mood.',
+   11990.00, 14990.00, 44, true,
+   array['https://images.unsplash.com/photo-1613040809024-b4ef7ba99bc3?w=900&q=75&auto=format&fit=crop'],
+   array['Swappable cushions', '28 hours of playback', 'Two-device pairing'],
+   '{"Type":"Over-ear, wireless","Battery":"28 hours","Colours":"4"}', now() - interval '8 hours'),
+  ('wiztv-glow-55', (select id from public.categories where slug = 'smart-tvs'), 'WizTV Glow 55',
+   'Lights the wall behind it to match the picture, so films feel bigger than the frame.',
+   84990.00, 99990.00, 21, true,
+   array['https://images.unsplash.com/photo-1577979749830-f1d742b96791?w=900&q=75&auto=format&fit=crop'],
+   array['55-inch 4K OLED', 'Matching wall light', 'Built-in soundbar'],
+   '{"Screen size":"140 cm (55 inches)","Resolution":"3840 x 2160","Refresh rate":"120 Hz"}', now() - interval '9 hours'),
+  ('wizpad-sketch', (select id from public.categories where slug = 'computers'), 'WizPad Sketch',
+   'A matte tablet with the drag of real paper. The pen sticks to the side and is always charged.',
+   44990.00, null, 37, false,
+   array['https://images.unsplash.com/photo-1589739900243-4b52cd9b104e?w=900&q=75&auto=format&fit=crop'],
+   array['Paper-feel display', 'Pen included', '10-inch, 420 g'],
+   '{"Display":"10.3-inch, matte","Memory":"6 GB","Storage":"128 GB","Weight":"420 g"}', now() - interval '10 hours'),
+  ('wizphone-air', (select id from public.categories where slug = 'smartphones'), 'WizPhone Air',
+   'All the screen, half the weight. A slim aluminium phone that disappears in a pocket and lasts until bedtime.',
+   64990.00, 74990.00, 64, false,
+   array['https://images.unsplash.com/photo-1580910051074-3eb694886505?w=900&q=75&auto=format&fit=crop'],
+   array['Weighs 158 g', '6.3-inch OLED display', 'Wireless charging'],
+   '{"Display":"6.3-inch OLED, 120 Hz","Memory":"8 GB","Storage":"256 GB","Weight":"158 g"}', now() - interval '11 hours'),
+  ('wizphone-vision', (select id from public.categories where slug = 'smartphones'), 'WizPhone Vision',
+   'Built around its camera. Three lenses, a sensor that sees in the dark, and one tap to share.',
+   94990.00, null, 22, false,
+   array['https://images.unsplash.com/photo-1574944985070-8f3ebc6b79d2?w=900&q=75&auto=format&fit=crop'],
+   array['Three lenses, 0.5x to 5x', 'Night mode', '4K video at 120 frames'],
+   '{"Camera":"50 MP + 48 MP + 12 MP","Display":"6.5-inch OLED","Storage":"512 GB","Video":"4K, 120 fps"}', now() - interval '12 hours'),
+  ('wizbook-pro-16', (select id from public.categories where slug = 'computers'), 'WizBook Pro 16',
+   'The one for heavy work. Sixteen inches of accurate colour, a cool-running chassis and memory to spare.',
+   159990.00, 179990.00, 17, true,
+   array['https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=900&q=75&auto=format&fit=crop',
+         'https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?w=900&q=75&auto=format&fit=crop'],
+   array['16-inch 3K display', '32 GB memory', 'Up to 18 hours of battery life', 'Stays cool under load'],
+   '{"Display":"16-inch, 3072 x 1920","Memory":"32 GB","Storage":"1 TB SSD","Weight":"1.9 kg"}', now() - interval '13 hours'),
+  ('wizone-desktop', (select id from public.categories where slug = 'computers'), 'WizOne',
+   'A complete computer behind one clean 27-inch display. One cable, no tower, no clutter.',
+   124990.00, null, 12, false,
+   array['https://images.unsplash.com/photo-1585792180666-f7347c490ee2?w=900&q=75&auto=format&fit=crop'],
+   array['27-inch 5K display', 'One power cable', 'Keyboard and mouse included'],
+   '{"Display":"27-inch, 5120 x 2880","Memory":"16 GB","Storage":"512 GB SSD","Ports":"4 x USB-C"}', now() - interval '14 hours'),
+  ('wizview-27', (select id from public.categories where slug = 'computers'), 'WizView 27',
+   'A sharp, colour-true monitor on a slim metal stand, with a single cable for picture and power.',
+   27990.00, null, 48, false,
+   array['https://images.unsplash.com/photo-1586210579191-33b45e38fa2c?w=900&q=75&auto=format&fit=crop'],
+   array['27-inch 4K panel', 'One USB-C cable', 'Height adjustable'],
+   '{"Size":"69 cm (27 inches)","Resolution":"3840 x 2160","Ports":"1 x USB-C, 2 x HDMI"}', now() - interval '15 hours'),
+  ('wizview-ultrawide', (select id from public.categories where slug = 'computers'), 'WizView Ultrawide 34',
+   'Room for three windows side by side. A gentle curve keeps the corners comfortable.',
+   49990.00, 58990.00, 19, false,
+   array['https://images.unsplash.com/photo-1614624532983-4ce03382d63d?w=900&q=75&auto=format&fit=crop'],
+   array['34-inch curved panel', 'Split-screen shortcuts', 'Ambient back light'],
+   '{"Size":"86 cm (34 inches)","Resolution":"3440 x 1440","Refresh rate":"144 Hz"}', now() - interval '16 hours'),
+  ('wiztv-slim-50', (select id from public.categories where slug = 'smart-tvs'), 'WizTV Slim 50',
+   'Under three centimetres deep, on feet that suit almost any cabinet.',
+   52990.00, null, 33, false,
+   array['https://images.unsplash.com/photo-1552975084-6e027cd345c2?w=900&q=75&auto=format&fit=crop'],
+   array['50-inch 4K display', '28 mm deep', 'Voice remote'],
+   '{"Screen size":"127 cm (50 inches)","Resolution":"3840 x 2160","Depth":"28 mm"}', now() - interval '17 hours'),
+  ('wizband', (select id from public.categories where slug = 'wearables'), 'WizBand',
+   'The whole day on your wrist for the price of a good dinner out. Steps, sleep, heart rate, two weeks per charge.',
+   3999.00, null, 140, false,
+   array['https://images.unsplash.com/photo-1575311373937-040b8e1fd5b6?w=900&q=75&auto=format&fit=crop'],
+   array['14-day battery', 'Swim-proof', 'Sleep tracking'],
+   '{"Weight":"24 g","Battery":"14 days","Water resistance":"50 m"}', now() - interval '18 hours'),
+  ('wizwatch-classic', (select id from public.categories where slug = 'wearables'), 'WizWatch Classic',
+   'A round steel watch that happens to be smart. Glance for the time, press for everything else.',
+   27990.00, 31990.00, 26, false,
+   array['https://images.unsplash.com/photo-1557438159-51eec7a6c9e8?w=900&q=75&auto=format&fit=crop'],
+   array['Stainless steel case', 'Always-on display', 'Contactless payments'],
+   '{"Case":"42 mm steel","Battery":"Up to 4 days","Water resistance":"50 m"}', now() - interval '19 hours'),
+  ('wizwatch-sport', (select id from public.categories where slug = 'wearables'), 'WizWatch Sport',
+   'Light, breathable and built for sweat, with coaching for runs, rides and lengths of the pool.',
+   20990.00, null, 58, false,
+   array['https://images.unsplash.com/photo-1544117519-31a4b719223d?w=900&q=75&auto=format&fit=crop'],
+   array['Breathable strap', 'Built-in GPS', 'Workout coaching'],
+   '{"Case":"41 mm aluminium","Battery":"Up to 48 hours","GPS":"Yes"}', now() - interval '20 hours'),
+  ('wizsound-air', (select id from public.categories where slug = 'audio'), 'WizSound Air',
+   'Noise cancelling without the pressure. Soft, light and good for a whole flight.',
+   15990.00, null, 72, true,
+   array['https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=900&q=75&auto=format&fit=crop'],
+   array['Active noise cancelling', '35 hours of playback', 'Weighs 230 g'],
+   '{"Type":"Over-ear, wireless","Battery":"35 hours","Weight":"230 g"}', now() - interval '21 hours'),
+  ('wizsound-heritage', (select id from public.categories where slug = 'audio'), 'WizSound Heritage',
+   'Stitched leather, brushed metal and a warm sound that suits old records and new ones.',
+   18990.00, null, 25, false,
+   array['https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=900&q=75&auto=format&fit=crop'],
+   array['Leather cushions', 'Warm tuning', 'Wired or wireless'],
+   '{"Type":"Over-ear, wireless and wired","Battery":"30 hours","Weight":"280 g"}', now() - interval '22 hours'),
+  ('wizsound-reference', (select id from public.categories where slug = 'audio'), 'WizSound Reference',
+   'Wired, honest and precise. For anyone who wants to hear exactly what was recorded.',
+   12990.00, null, 18, false,
+   array['https://images.unsplash.com/photo-1484704849700-f032a568e944?w=900&q=75&auto=format&fit=crop'],
+   array['Aluminium housings', 'Detachable cable', 'Neutral tuning'],
+   '{"Type":"On-ear, wired","Cable":"1.5 m, 3.5 mm","Weight":"210 g"}', now() - interval '23 hours'),
+  ('wizsound-shelf', (select id from public.categories where slug = 'audio'), 'WizSound Shelf',
+   'A pair of compact speakers with a big, clear stage. Stream to them or plug in a turntable.',
+   29990.00, null, 15, false,
+   array['https://images.unsplash.com/photo-1545454675-3531b543be5d?w=900&q=75&auto=format&fit=crop'],
+   array['Sold as a pair', 'Bluetooth and line in', 'Wood cabinets'],
+   '{"Power":"2 x 40 W","Inputs":"Bluetooth, RCA, optical","Height":"24 cm"}', now() - interval '24 hours'),
+  ('wizmic-studio', (select id from public.categories where slug = 'audio'), 'WizMic Studio',
+   'A broadcast microphone on a sprung arm. Sounds close and rich, and ignores the room.',
+   15990.00, null, 29, false,
+   array['https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=900&q=75&auto=format&fit=crop'],
+   array['Rejects room noise', 'Sprung desk arm', 'Plugs in over USB'],
+   '{"Type":"Dynamic, cardioid","Connection":"USB-C","Arm":"Included"}', now() - interval '25 hours'),
+  ('wizhome-speaker', (select id from public.categories where slug = 'smart-home'), 'WizHome Speaker',
+   'Ask it for music, timers or the weather. Woven fabric, room-filling sound, one button to mute the mic.',
+   7999.00, 9999.00, 85, false,
+   array['https://images.unsplash.com/photo-1543512214-318c7553f230?w=900&q=75&auto=format&fit=crop'],
+   array['Voice control', 'Mute button for the mic', 'Pairs in stereo'],
+   '{"Height":"15 cm","Connection":"Wi-Fi and Bluetooth","Power":"Mains"}', now() - interval '26 hours'),
+  ('wizhome-thermostat', (select id from public.categories where slug = 'smart-home'), 'WizHome Thermostat',
+   'Learns when you are home and runs the AC for those hours. Turn the ring, or use the app.',
+   14990.00, null, 34, false,
+   array['https://images.unsplash.com/photo-1545259741-2ea3ebf61fa3?w=900&q=75&auto=format&fit=crop'],
+   array['Learns your routine', 'App and dial control', 'Monthly energy report'],
+   '{"Works with":"Split and window ACs","Display":"2-inch round","Installation":"About 30 minutes"}', now() - interval '27 hours'),
+  ('wizhome-vacuum', (select id from public.categories where slug = 'smart-home'), 'WizHome Vacuum',
+   'Maps your home, cleans it while you are out, and parks itself when it is done.',
+   31990.00, 37990.00, 23, true,
+   array['https://images.unsplash.com/photo-1603618090561-412154b4bd1b?w=900&q=75&auto=format&fit=crop'],
+   array['Maps every room', 'Two hours per charge', 'Quiet enough for calls'],
+   '{"Battery":"120 minutes","Bin":"0.5 l","Noise":"58 dB"}', now() - interval '28 hours'),
+  ('wizhome-lamp', (select id from public.categories where slug = 'smart-home'), 'WizHome Desk Lamp',
+   'A sprung steel lamp with light that shifts through the day, bright at noon and soft by evening.',
+   4999.00, null, 66, false,
+   array['https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=900&q=75&auto=format&fit=crop'],
+   array['Follows the daylight', 'Dim with a tap', 'Steel arm'],
+   '{"Height":"48 cm","Light":"800 lm","Connection":"Wi-Fi"}', now() - interval '29 hours'),
+  ('wizhome-pendant', (select id from public.categories where slug = 'smart-home'), 'WizHome Pendant',
+   'A classic metal shade with a smart bulb inside. Set scenes, or use the wall switch as normal.',
+   6499.00, null, 41, false,
+   array['https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?w=900&q=75&auto=format&fit=crop'],
+   array['Works with wall switches', 'Smart bulb included', 'Metal shade'],
+   '{"Diameter":"30 cm","Light":"1000 lm","Cable":"1.5 m, adjustable"}', now() - interval '30 hours'),
+  ('wizhome-starter', (select id from public.categories where slug = 'smart-home'), 'WizHome Starter Set',
+   'A speaker, a camera and a hub that already know each other. Plug in and you are done.',
+   19990.00, 24990.00, 16, false,
+   array['https://images.unsplash.com/photo-1558089687-f282ffcbc126?w=900&q=75&auto=format&fit=crop'],
+   array['Three devices, paired', 'Privacy shutter', 'No subscription'],
+   '{"Includes":"Speaker, camera, hub","Camera":"2K, wide angle","Connection":"Wi-Fi"}', now() - interval '31 hours'),
+  ('wiznet-router', (select id from public.categories where slug = 'smart-home'), 'WizNet Router',
+   'Strong Wi-Fi in every corner, and a guest network you can share with a code.',
+   10990.00, null, 52, false,
+   array['https://images.unsplash.com/photo-1606904825846-647eb07f5be2?w=900&q=75&auto=format&fit=crop'],
+   array['Covers 2,000 sq ft', 'Guest network by code', 'Parental controls'],
+   '{"Standard":"Wi-Fi 6","Speed":"Up to 3 Gbps","Ports":"4 x Ethernet"}', now() - interval '32 hours'),
+  ('wizkeys-mechanical', (select id from public.categories where slug = 'accessories'), 'WizKeys Mechanical',
+   'Crisp switches, a compact layout and a heavy base that stays put.',
+   10990.00, null, 47, false,
+   array['https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?w=900&q=75&auto=format&fit=crop'],
+   array['Hot-swap switches', 'Compact 84-key layout', 'Bluetooth and USB-C'],
+   '{"Keys":"84","Switches":"Tactile","Battery":"4000 mAh"}', now() - interval '33 hours'),
+  ('wizkeys-full', (select id from public.categories where slug = 'accessories'), 'WizKeys Full Size',
+   'Every key where you expect it, in a slim white frame that wipes clean.',
+   2999.00, null, 110, false,
+   array['https://images.unsplash.com/photo-1541140532154-b024d705b90a?w=900&q=75&auto=format&fit=crop'],
+   array['Number pad', 'Quiet keys', 'Spill resistant'],
+   '{"Layout":"Full size","Connection":"USB","Weight":"480 g"}', now() - interval '34 hours'),
+  ('wizcharge-65', (select id from public.categories where slug = 'accessories'), 'WizCharge 65W',
+   'One small charger for a laptop, a phone and headphones.',
+   2999.00, null, 190, false,
+   array['https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=900&q=75&auto=format&fit=crop'],
+   array['Charges laptops', 'Folds flat', 'Two-metre cable'],
+   '{"Power":"65 W","Ports":"1 x USB-C","Cable":"2 m"}', now() - interval '35 hours'),
+  ('wizpack-daily', (select id from public.categories where slug = 'accessories'), 'WizPack Daily',
+   'A weatherproof backpack with a padded laptop sleeve and a pocket for everything else.',
+   4999.00, null, 54, false,
+   array['https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=900&q=75&auto=format&fit=crop'],
+   array['Fits 16-inch laptops', 'Weatherproof', '18 litres'],
+   '{"Volume":"18 l","Weight":"780 g","Laptop":"Up to 16 inches"}', now() - interval '36 hours'),
+  ('wizrig-tower', (select id from public.categories where slug = 'gaming'), 'WizRig Tower',
+   'A glass-sided gaming PC that runs cool and looks alive. Plug in and play at full settings.',
+   169990.00, null, 9, true,
+   array['https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=900&q=75&auto=format&fit=crop'],
+   array['Liquid cooled', 'Seven quiet fans', 'Two-year warranty'],
+   '{"Graphics":"16 GB","Memory":"32 GB","Storage":"2 TB SSD","Cooling":"Liquid"}', now() - interval '37 hours'),
+  ('wizbook-storm', (select id from public.categories where slug = 'gaming'), 'WizBook Storm',
+   'A gaming laptop with a keyboard you can paint in light and a display that keeps up.',
+   144990.00, 159990.00, 14, false,
+   array['https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=900&q=75&auto=format&fit=crop'],
+   array['240 Hz display', 'Per-key lighting', 'Fast charging'],
+   '{"Display":"16-inch, 240 Hz","Graphics":"8 GB","Memory":"16 GB","Storage":"1 TB SSD"}', now() - interval '38 hours'),
+  ('wizmouse-pro', (select id from public.categories where slug = 'gaming'), 'WizMouse Pro',
+   'Sixty grams of precision. No holes, no cable, no lag.',
+   6999.00, 8999.00, 63, false,
+   array['https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=900&q=75&auto=format&fit=crop'],
+   array['Weighs 60 g', '70-hour battery', 'Swappable grips'],
+   '{"Sensor":"26,000 dpi","Weight":"60 g","Battery":"70 hours"}', now() - interval '39 hours'),
+  ('wizfly-mini', (select id from public.categories where slug = 'cameras'), 'WizFly Mini',
+   'A folding drone that fits a jacket pocket and follows you on its own.',
+   41990.00, 47990.00, 27, false,
+   array['https://images.unsplash.com/photo-1507582020474-9a35b7d455d9?w=900&q=75&auto=format&fit=crop'],
+   array['Folds to pocket size', 'Follow mode', 'Under 250 g'],
+   '{"Camera":"4K, 30 fps","Flight":"30 minutes","Weight":"249 g"}', now() - interval '40 hours')
+on conflict (slug) do nothing;
+
+-- The first fifteen have been on sale for a while.
+update public.products set created_at = now() - interval '200 days'
+where slug in ('wizphone-pro-x', 'wizphone-lite', 'wizbook-air-14', 'wizpad-ultra', 'wiztv-ultra-65', 'wiztv-43', 'wizwatch-elite', 'wizwatch-lite', 'wizsound-studio', 'wizbuds-pro', 'wizsound-wired', 'wizhome-smart-lock', 'wizkeys-wireless', 'wizmouse', 'wizos-desktop')
+  and created_at > now() - interval '30 days';
+
+-- They were first priced in dollars. A price that somebody has changed is left alone.
+update public.products set
+  price = case slug
+    when 'wizphone-pro-x' then 109990
+    when 'wizphone-lite' then 24990
+    when 'wizbook-air-14' then 89990
+    when 'wizpad-ultra' then 69990
+    when 'wiztv-ultra-65' then 149990
+    when 'wiztv-43' then 31990
+    when 'wizwatch-elite' then 32990
+    when 'wizwatch-lite' then 8999
+    when 'wizsound-studio' then 22990
+    when 'wizbuds-pro' then 14990
+    when 'wizsound-wired' then 1999
+    when 'wizhome-smart-lock' then 17990
+    when 'wizkeys-wireless' then 5999
+    when 'wizmouse' then 1999
+    when 'wizos-desktop' then 8999
+    end,
+  compare_at_price = case slug
+    when 'wizphone-pro-x' then 124990
+    when 'wizpad-ultra' then 76990
+    when 'wiztv-ultra-65' then 184990
+    when 'wizwatch-lite' then 10999
+    when 'wizsound-studio' then 27990
+    end
+where (slug, price) in (
+  ('wizphone-pro-x', 1299.00),
+  ('wizphone-lite', 499.00),
+  ('wizbook-air-14', 1099.00),
+  ('wizpad-ultra', 849.00),
+  ('wiztv-ultra-65', 1799.00),
+  ('wiztv-43', 449.00),
+  ('wizwatch-elite', 399.00),
+  ('wizwatch-lite', 149.00),
+  ('wizsound-studio', 279.00),
+  ('wizbuds-pro', 179.00),
+  ('wizsound-wired', 49.00),
+  ('wizhome-smart-lock', 229.00),
+  ('wizkeys-wireless', 89.00),
+  ('wizmouse', 39.00),
+  ('wizos-desktop', 129.00)
+);
+
+update public.products set specifications = jsonb_set(specifications, '{Screen size}', '"165 cm (65 inches)"')
+where slug = 'wiztv-ultra-65' and specifications ->> 'Screen size' = '65 inches';
+update public.products set specifications = jsonb_set(specifications, '{Screen size}', '"109 cm (43 inches)"')
+where slug = 'wiztv-43' and specifications ->> 'Screen size' = '43 inches';
+
+-- The first WizPhone Pro X photo showed other companies' apps.
+update public.products
+set images = array['https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?w=900&q=75&auto=format&fit=crop']
+where slug = 'wizphone-pro-x' and images[1] like '%photo-1511707171634-%';
+
+update public.products set tone = case slug
+  when 'wizphone-pro-x' then '#03081a'
+  when 'wizphone-lite' then '#b3a68f'
+  when 'wizbook-air-14' then '#d7c4ae'
+  when 'wizpad-ultra' then '#323639'
+  when 'wiztv-ultra-65' then '#765a4a'
+  when 'wiztv-43' then '#dfe2e1'
+  when 'wizwatch-elite' then '#d8dfe8'
+  when 'wizwatch-lite' then '#dcdada'
+  when 'wizsound-studio' then '#fcc828'
+  when 'wizbuds-pro' then '#c5c6c6'
+  when 'wizsound-wired' then '#f6f6f6'
+  when 'wizhome-smart-lock' then '#252517'
+  when 'wizkeys-wireless' then '#aea9a1'
+  when 'wizmouse' then '#c9c4c2'
+  when 'wizos-desktop' then '#4a4c52'
+  when 'wizphone-air' then '#acb3bb'
+  when 'wizphone-edge' then '#670602'
+  when 'wizphone-vision' then '#ececf1'
+  when 'wizbook-pro-16' then '#030404'
+  when 'wizone-desktop' then '#e6e5e5'
+  when 'wizview-27' then '#a76f36'
+  when 'wizview-ultrawide' then '#b4a0d6'
+  when 'wizpad-sketch' then '#644636'
+  when 'wiztv-glow-55' then '#161f33'
+  when 'wiztv-slim-50' then '#dbceb0'
+  when 'wizband' then '#e8e1e6'
+  when 'wizwatch-classic' then '#000000'
+  when 'wizwatch-sport' then '#e2e5e9'
+  when 'wizsound-air' then '#eae9ea'
+  when 'wizsound-pop' then '#fea98b'
+  when 'wizsound-heritage' then '#2a1d0d'
+  when 'wizsound-reference' then '#cca37a'
+  when 'wizsound-shelf' then '#030507'
+  when 'wizmic-studio' then '#1b1d21'
+  when 'wizhome-speaker' then '#e7e7e9'
+  when 'wizhome-thermostat' then '#b6b5b4'
+  when 'wizhome-vacuum' then '#dddddd'
+  when 'wizhome-lamp' then '#fafafc'
+  when 'wizhome-pendant' then '#eaeaea'
+  when 'wizhome-starter' then '#cececb'
+  when 'wiznet-router' then '#958e90'
+  when 'wizkeys-mechanical' then '#cecdcd'
+  when 'wizkeys-full' then '#e2e2e3'
+  when 'wizcharge-65' then '#d8dce7'
+  when 'wizpack-daily' then '#c2c6d0'
+  when 'wizpack-leather' then '#74393b'
+  when 'wizrig-tower' then '#01020f'
+  when 'wizbook-storm' then '#230266'
+  when 'wizplay-controller' then '#8861b3'
+  when 'wizvision-vr' then '#7b8dcd'
+  when 'wizmouse-pro' then '#262626'
+  when 'wizkeys-colour' then '#f2f3f4'
+  when 'wizfly-explorer' then '#0c1410'
+  when 'wizfly-mini' then '#86b8ca'
+  when 'wizlens-35' then '#1c0a04'
+  end
+where tone is null;
+
+-- People ------------------------------------------------------------------------
+
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change, email_change_token_new
+) values
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000101', 'authenticated', 'authenticated', 'maya@wiztech.example', '', now() - interval '210 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Maya Iyer"}', now() - interval '210 days', now() - interval '210 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000102', 'authenticated', 'authenticated', 'rohan@wiztech.example', '', now() - interval '205 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Rohan Mehta"}', now() - interval '205 days', now() - interval '205 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000103', 'authenticated', 'authenticated', 'sana@wiztech.example', '', now() - interval '190 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Sana Qureshi"}', now() - interval '190 days', now() - interval '190 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000104', 'authenticated', 'authenticated', 'priya@wiztech.example', '', now() - interval '160 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Priya Shah"}', now() - interval '160 days', now() - interval '160 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000105', 'authenticated', 'authenticated', 'dev@wiztech.example', '', now() - interval '154 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Dev Kulkarni"}', now() - interval '154 days', now() - interval '154 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000106', 'authenticated', 'authenticated', 'thomas@wiztech.example', '', now() - interval '148 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Thomas Kurian"}', now() - interval '148 days', now() - interval '148 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000107', 'authenticated', 'authenticated', 'aisha@wiztech.example', '', now() - interval '131 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Aisha Rahman"}', now() - interval '131 days', now() - interval '131 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000108', 'authenticated', 'authenticated', 'leo@wiztech.example', '', now() - interval '126 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Leo D’Souza"}', now() - interval '126 days', now() - interval '126 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000109', 'authenticated', 'authenticated', 'nina@wiztech.example', '', now() - interval '117 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Nina Lyngdoh"}', now() - interval '117 days', now() - interval '117 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000110', 'authenticated', 'authenticated', 'arjun@wiztech.example', '', now() - interval '103 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Arjun Nair"}', now() - interval '103 days', now() - interval '103 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000111', 'authenticated', 'authenticated', 'kavya@wiztech.example', '', now() - interval '96 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Kavya Reddy"}', now() - interval '96 days', now() - interval '96 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000112', 'authenticated', 'authenticated', 'vikram@wiztech.example', '', now() - interval '88 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Vikram Singh"}', now() - interval '88 days', now() - interval '88 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000113', 'authenticated', 'authenticated', 'ananya@wiztech.example', '', now() - interval '71 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Ananya Bose"}', now() - interval '71 days', now() - interval '71 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000114', 'authenticated', 'authenticated', 'karan@wiztech.example', '', now() - interval '64 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Karan Verma"}', now() - interval '64 days', now() - interval '64 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000115', 'authenticated', 'authenticated', 'ira@wiztech.example', '', now() - interval '52 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Ira Kapoor"}', now() - interval '52 days', now() - interval '52 days', '', '', '', '')
+on conflict do nothing;
+
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at) values
+  ('00000000-0000-4000-8000-000000000101', '00000000-0000-4000-8000-000000000101', '{"sub":"00000000-0000-4000-8000-000000000101","email":"maya@wiztech.example","email_verified":true}', 'email', now() - interval '210 days', now() - interval '210 days', now() - interval '210 days'),
+  ('00000000-0000-4000-8000-000000000102', '00000000-0000-4000-8000-000000000102', '{"sub":"00000000-0000-4000-8000-000000000102","email":"rohan@wiztech.example","email_verified":true}', 'email', now() - interval '205 days', now() - interval '205 days', now() - interval '205 days'),
+  ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000103', '{"sub":"00000000-0000-4000-8000-000000000103","email":"sana@wiztech.example","email_verified":true}', 'email', now() - interval '190 days', now() - interval '190 days', now() - interval '190 days'),
+  ('00000000-0000-4000-8000-000000000104', '00000000-0000-4000-8000-000000000104', '{"sub":"00000000-0000-4000-8000-000000000104","email":"priya@wiztech.example","email_verified":true}', 'email', now() - interval '160 days', now() - interval '160 days', now() - interval '160 days'),
+  ('00000000-0000-4000-8000-000000000105', '00000000-0000-4000-8000-000000000105', '{"sub":"00000000-0000-4000-8000-000000000105","email":"dev@wiztech.example","email_verified":true}', 'email', now() - interval '154 days', now() - interval '154 days', now() - interval '154 days'),
+  ('00000000-0000-4000-8000-000000000106', '00000000-0000-4000-8000-000000000106', '{"sub":"00000000-0000-4000-8000-000000000106","email":"thomas@wiztech.example","email_verified":true}', 'email', now() - interval '148 days', now() - interval '148 days', now() - interval '148 days'),
+  ('00000000-0000-4000-8000-000000000107', '00000000-0000-4000-8000-000000000107', '{"sub":"00000000-0000-4000-8000-000000000107","email":"aisha@wiztech.example","email_verified":true}', 'email', now() - interval '131 days', now() - interval '131 days', now() - interval '131 days'),
+  ('00000000-0000-4000-8000-000000000108', '00000000-0000-4000-8000-000000000108', '{"sub":"00000000-0000-4000-8000-000000000108","email":"leo@wiztech.example","email_verified":true}', 'email', now() - interval '126 days', now() - interval '126 days', now() - interval '126 days'),
+  ('00000000-0000-4000-8000-000000000109', '00000000-0000-4000-8000-000000000109', '{"sub":"00000000-0000-4000-8000-000000000109","email":"nina@wiztech.example","email_verified":true}', 'email', now() - interval '117 days', now() - interval '117 days', now() - interval '117 days'),
+  ('00000000-0000-4000-8000-000000000110', '00000000-0000-4000-8000-000000000110', '{"sub":"00000000-0000-4000-8000-000000000110","email":"arjun@wiztech.example","email_verified":true}', 'email', now() - interval '103 days', now() - interval '103 days', now() - interval '103 days'),
+  ('00000000-0000-4000-8000-000000000111', '00000000-0000-4000-8000-000000000111', '{"sub":"00000000-0000-4000-8000-000000000111","email":"kavya@wiztech.example","email_verified":true}', 'email', now() - interval '96 days', now() - interval '96 days', now() - interval '96 days'),
+  ('00000000-0000-4000-8000-000000000112', '00000000-0000-4000-8000-000000000112', '{"sub":"00000000-0000-4000-8000-000000000112","email":"vikram@wiztech.example","email_verified":true}', 'email', now() - interval '88 days', now() - interval '88 days', now() - interval '88 days'),
+  ('00000000-0000-4000-8000-000000000113', '00000000-0000-4000-8000-000000000113', '{"sub":"00000000-0000-4000-8000-000000000113","email":"ananya@wiztech.example","email_verified":true}', 'email', now() - interval '71 days', now() - interval '71 days', now() - interval '71 days'),
+  ('00000000-0000-4000-8000-000000000114', '00000000-0000-4000-8000-000000000114', '{"sub":"00000000-0000-4000-8000-000000000114","email":"karan@wiztech.example","email_verified":true}', 'email', now() - interval '64 days', now() - interval '64 days', now() - interval '64 days'),
+  ('00000000-0000-4000-8000-000000000115', '00000000-0000-4000-8000-000000000115', '{"sub":"00000000-0000-4000-8000-000000000115","email":"ira@wiztech.example","email_verified":true}', 'email', now() - interval '52 days', now() - interval '52 days', now() - interval '52 days')
+on conflict do nothing;
+
+update public.profiles set role = 'staff', location = 'Bengaluru, Karnataka', bio = 'Community editor. I run the journal and the photo threads.', created_at = now() - interval '210 days'
+where id = '00000000-0000-4000-8000-000000000101' and bio = '';
+update public.profiles set role = 'staff', location = 'Bengaluru, Karnataka', bio = 'Head of product. If it is on the shelf, I have lived with it first.', created_at = now() - interval '205 days'
+where id = '00000000-0000-4000-8000-000000000102' and bio = '';
+update public.profiles set role = 'staff', location = 'Bengaluru, Karnataka', bio = 'Customer care lead. Ask me about repairs, returns and batteries.', created_at = now() - interval '190 days'
+where id = '00000000-0000-4000-8000-000000000103' and bio = '';
+update public.profiles set role = 'user', location = 'Mumbai, Maharashtra', bio = 'Street and wedding photographer. Mostly awake when the light is good.', created_at = now() - interval '160 days'
+where id = '00000000-0000-4000-8000-000000000104' and bio = '';
+update public.profiles set role = 'user', location = 'Pune, Maharashtra', bio = 'Backend developer. Strong opinions about keyboards, few about anything else.', created_at = now() - interval '154 days'
+where id = '00000000-0000-4000-8000-000000000105' and bio = '';
+update public.profiles set role = 'user', location = 'Kochi, Kerala', bio = 'Freelance writer working on a first novel, slowly.', created_at = now() - interval '148 days'
+where id = '00000000-0000-4000-8000-000000000106' and bio = '';
+update public.profiles set role = 'user', location = 'Lucknow, Uttar Pradesh', bio = 'Fourth-year medical student. Everything I own fits in one backpack.', created_at = now() - interval '131 days'
+where id = '00000000-0000-4000-8000-000000000107' and bio = '';
+update public.profiles set role = 'user', location = 'Panaji, Goa', bio = 'Illustrator. Children’s books by day, posters by night.', created_at = now() - interval '126 days'
+where id = '00000000-0000-4000-8000-000000000108' and bio = '';
+update public.profiles set role = 'user', location = 'Shillong, Meghalaya', bio = 'Trail runner and running coach. It is raining here.', created_at = now() - interval '117 days'
+where id = '00000000-0000-4000-8000-000000000109' and bio = '';
+update public.profiles set role = 'user', location = 'Chennai, Tamil Nadu', bio = 'Producer and podcast host. My studio used to be a garage.', created_at = now() - interval '103 days'
+where id = '00000000-0000-4000-8000-000000000110' and bio = '';
+update public.profiles set role = 'user', location = 'Hyderabad, Telangana', bio = 'Two kids, one sofa, a very serious Friday film night.', created_at = now() - interval '96 days'
+where id = '00000000-0000-4000-8000-000000000111' and bio = '';
+update public.profiles set role = 'user', location = 'Jaipur, Rajasthan', bio = 'Restoring my grandparents’ house one room at a time.', created_at = now() - interval '88 days'
+where id = '00000000-0000-4000-8000-000000000112' and bio = '';
+update public.profiles set role = 'user', location = 'Kolkata, West Bengal', bio = 'Interface designer. I tidy desks to relax.', created_at = now() - interval '71 days'
+where id = '00000000-0000-4000-8000-000000000113' and bio = '';
+update public.profiles set role = 'user', location = 'Bengaluru, Karnataka', bio = 'I play, I stream, I occasionally sleep.', created_at = now() - interval '64 days'
+where id = '00000000-0000-4000-8000-000000000114' and bio = '';
+update public.profiles set role = 'user', location = 'New Delhi, Delhi', bio = 'Travel filmmaker with two drones and one pair of shoes.', created_at = now() - interval '52 days'
+where id = '00000000-0000-4000-8000-000000000115' and bio = '';
+
+-- Reviews -----------------------------------------------------------------------
+
+-- The first version of these had no accounts behind them.
+delete from public.reviews where user_id is null and id::text like '00000000-0000-4000-8000-%';
+
+insert into public.reviews (id, product_id, user_id, rating, comment, created_at) values
+  ('00000000-0000-4000-8000-000000000001', (select id from public.products where slug = 'wizphone-pro-x'), '00000000-0000-4000-8000-000000000104', 5,
+   'The camera is the reason I bought it and it has not let me down. I shot half a wedding on it when my main body died before the baraat.', now() - interval '24 days'),
+  ('00000000-0000-4000-8000-000000000002', (select id from public.products where slug = 'wizphone-pro-x'), '00000000-0000-4000-8000-000000000105', 4,
+   'Great screen and battery. A little large for one hand.', now() - interval '42 days'),
+  ('00000000-0000-4000-8000-000000000003', (select id from public.products where slug = 'wizphone-lite'), '00000000-0000-4000-8000-000000000107', 4,
+   'Does everything I need on a student budget, and the battery still has plenty left after a hospital shift.', now() - interval '39 days'),
+  ('00000000-0000-4000-8000-000000000004', (select id from public.products where slug = 'wizbook-air-14'), '00000000-0000-4000-8000-000000000106', 5,
+   'Completely silent, and I leave the charger at home. Forty thousand words on it so far.', now() - interval '26 days'),
+  ('00000000-0000-4000-8000-000000000005', (select id from public.products where slug = 'wizbook-air-14'), '00000000-0000-4000-8000-000000000107', 4,
+   'Light and quick. I would have liked one more USB port.', now() - interval '61 days'),
+  ('00000000-0000-4000-8000-000000000006', (select id from public.products where slug = 'wizpad-ultra'), '00000000-0000-4000-8000-000000000108', 5,
+   'I colour full spreads on it. The pen feels natural and the screen is big enough for a real page.', now() - interval '45 days'),
+  ('00000000-0000-4000-8000-000000000007', (select id from public.products where slug = 'wiztv-ultra-65'), '00000000-0000-4000-8000-000000000111', 5,
+   'The picture is superb and it sits flat against the wall. Friday film night has never been better attended.', now() - interval '38 days'),
+  ('00000000-0000-4000-8000-000000000008', (select id from public.products where slug = 'wiztv-43'), '00000000-0000-4000-8000-000000000112', 4,
+   'Right size for our bedroom. Easy to set up, even with dust everywhere.', now() - interval '50 days'),
+  ('00000000-0000-4000-8000-000000000009', (select id from public.products where slug = 'wizwatch-elite'), '00000000-0000-4000-8000-000000000109', 5,
+   'Comfortable enough to sleep in, and the GPS has been accurate on every trail I have taken it up.', now() - interval '23 days'),
+  ('00000000-0000-4000-8000-000000000010', (select id from public.products where slug = 'wizwatch-elite'), '00000000-0000-4000-8000-000000000114', 4,
+   'Very good watch. I charge it every other day.', now() - interval '35 days'),
+  ('00000000-0000-4000-8000-000000000011', (select id from public.products where slug = 'wizwatch-lite'), '00000000-0000-4000-8000-000000000113', 4,
+   'Simple, light and the battery really does last a week.', now() - interval '31 days'),
+  ('00000000-0000-4000-8000-000000000012', (select id from public.products where slug = 'wizsound-studio'), '00000000-0000-4000-8000-000000000110', 5,
+   'I wear these for hours between sessions. The noise cancelling is very good and the bass stays honest.', now() - interval '27 days'),
+  ('00000000-0000-4000-8000-000000000013', (select id from public.products where slug = 'wizsound-studio'), '00000000-0000-4000-8000-000000000115', 5,
+   'Two nights on a train, no headache. That is my whole review.', now() - interval '16 days'),
+  ('00000000-0000-4000-8000-000000000014', (select id from public.products where slug = 'wizbuds-pro'), '00000000-0000-4000-8000-000000000109', 4,
+   'They stay put when I run, even downhill. The case is small enough for a pocket.', now() - interval '30 days'),
+  ('00000000-0000-4000-8000-000000000015', (select id from public.products where slug = 'wizhome-smart-lock'), '00000000-0000-4000-8000-000000000112', 5,
+   'Fitted it myself in ten minutes. Sending a key to the plumber was easier than hiding one under a flowerpot.', now() - interval '33 days'),
+  ('00000000-0000-4000-8000-000000000016', (select id from public.products where slug = 'wizkeys-wireless'), '00000000-0000-4000-8000-000000000113', 5,
+   'Quiet, and switching between my laptop and tablet is instant.', now() - interval '49 days'),
+  ('00000000-0000-4000-8000-000000000017', (select id from public.products where slug = 'wizphone-air'), '00000000-0000-4000-8000-000000000115', 5,
+   'I forget it is in my pocket. The perfect travel phone.', now() - interval '18 days'),
+  ('00000000-0000-4000-8000-000000000018', (select id from public.products where slug = 'wizphone-edge'), '00000000-0000-4000-8000-000000000114', 4,
+   'Superb for films and games. A case is a good idea.', now() - interval '14 days'),
+  ('00000000-0000-4000-8000-000000000019', (select id from public.products where slug = 'wizphone-vision'), '00000000-0000-4000-8000-000000000104', 5,
+   'My second camera has been in a drawer since I bought this. Night shots are unreal.', now() - interval '9 days'),
+  ('00000000-0000-4000-8000-000000000020', (select id from public.products where slug = 'wizbook-pro-16'), '00000000-0000-4000-8000-000000000104', 5,
+   'A full wedding used to export overnight. Now it is done before my chai goes cold.', now() - interval '29 days'),
+  ('00000000-0000-4000-8000-000000000021', (select id from public.products where slug = 'wizbook-pro-16'), '00000000-0000-4000-8000-000000000105', 5,
+   'Quiet even when every test suite runs at once.', now() - interval '22 days'),
+  ('00000000-0000-4000-8000-000000000022', (select id from public.products where slug = 'wizone-desktop'), '00000000-0000-4000-8000-000000000113', 4,
+   'My desk has never been this tidy. I would love a height-adjustable stand.', now() - interval '37 days'),
+  ('00000000-0000-4000-8000-000000000023', (select id from public.products where slug = 'wizview-27'), '00000000-0000-4000-8000-000000000104', 5,
+   'One cable for everything, and the colour matches my prints.', now() - interval '44 days'),
+  ('00000000-0000-4000-8000-000000000024', (select id from public.products where slug = 'wizview-ultrawide'), '00000000-0000-4000-8000-000000000105', 5,
+   'Editor, terminal and docs side by side. It replaced two monitors.', now() - interval '19 days'),
+  ('00000000-0000-4000-8000-000000000025', (select id from public.products where slug = 'wizpad-sketch'), '00000000-0000-4000-8000-000000000108', 5,
+   'The closest thing to my paper sketchbook, minus the scanning.', now() - interval '11 days'),
+  ('00000000-0000-4000-8000-000000000026', (select id from public.products where slug = 'wiztv-glow-55'), '00000000-0000-4000-8000-000000000111', 5,
+   'The light on the wall sounds like a gimmick. It is not. The kids cheer when it comes on.', now() - interval '12 days'),
+  ('00000000-0000-4000-8000-000000000027', (select id from public.products where slug = 'wiztv-slim-50'), '00000000-0000-4000-8000-000000000106', 4,
+   'Looks great on our old teak cabinet and stays out of the way when it is off.', now() - interval '40 days'),
+  ('00000000-0000-4000-8000-000000000028', (select id from public.products where slug = 'wizband'), '00000000-0000-4000-8000-000000000107', 4,
+   'Does what I need and I charge it twice a month. Survives the hospital hand-washing too.', now() - interval '25 days'),
+  ('00000000-0000-4000-8000-000000000029', (select id from public.products where slug = 'wizwatch-classic'), '00000000-0000-4000-8000-000000000106', 5,
+   'People ask which watch brand it is. Then it buzzes and they look again.', now() - interval '21 days'),
+  ('00000000-0000-4000-8000-000000000030', (select id from public.products where slug = 'wizwatch-sport'), '00000000-0000-4000-8000-000000000109', 5,
+   'I recommend it to every beginner I coach. The training plans are sensible.', now() - interval '15 days'),
+  ('00000000-0000-4000-8000-000000000031', (select id from public.products where slug = 'wizsound-air'), '00000000-0000-4000-8000-000000000106', 5,
+   'Six hours of writing and no sore ears.', now() - interval '17 days'),
+  ('00000000-0000-4000-8000-000000000032', (select id from public.products where slug = 'wizsound-pop'), '00000000-0000-4000-8000-000000000108', 5,
+   'The colour is even better in person. I drew them the day they arrived.', now() - interval '20 days'),
+  ('00000000-0000-4000-8000-000000000033', (select id from public.products where slug = 'wizsound-heritage'), '00000000-0000-4000-8000-000000000110', 4,
+   'Beautifully made. A touch heavy for a full day.', now() - interval '36 days'),
+  ('00000000-0000-4000-8000-000000000034', (select id from public.products where slug = 'wizsound-reference'), '00000000-0000-4000-8000-000000000110', 5,
+   'I check every mix on these now. Nothing hides.', now() - interval '46 days'),
+  ('00000000-0000-4000-8000-000000000035', (select id from public.products where slug = 'wizsound-shelf'), '00000000-0000-4000-8000-000000000111', 5,
+   'They fill the living room without trying.', now() - interval '28 days'),
+  ('00000000-0000-4000-8000-000000000036', (select id from public.products where slug = 'wizmic-studio'), '00000000-0000-4000-8000-000000000110', 5,
+   'Two guests, one garage, a main road full of horns outside. You hear the guests.', now() - interval '13 days'),
+  ('00000000-0000-4000-8000-000000000037', (select id from public.products where slug = 'wizhome-speaker'), '00000000-0000-4000-8000-000000000111', 4,
+   'Hears me over the pressure cooker and over two children, which is the harder test.', now() - interval '32 days'),
+  ('00000000-0000-4000-8000-000000000038', (select id from public.products where slug = 'wizhome-thermostat'), '00000000-0000-4000-8000-000000000112', 5,
+   'Our electricity bill dropped in the first month, in a Jaipur summer, in a house with half its windows out.', now() - interval '24 days'),
+  ('00000000-0000-4000-8000-000000000039', (select id from public.products where slug = 'wizhome-vacuum'), '00000000-0000-4000-8000-000000000111', 5,
+   'The kids named it Chintu. That says enough.', now() - interval '10 days'),
+  ('00000000-0000-4000-8000-000000000040', (select id from public.products where slug = 'wizhome-lamp'), '00000000-0000-4000-8000-000000000106', 4,
+   'My eyes are less tired at night. I now know exactly how late I write.', now() - interval '34 days'),
+  ('00000000-0000-4000-8000-000000000041', (select id from public.products where slug = 'wizhome-pendant'), '00000000-0000-4000-8000-000000000112', 5,
+   'Three of these over the kitchen counter. The first thing visitors mention.', now() - interval '8 days'),
+  ('00000000-0000-4000-8000-000000000042', (select id from public.products where slug = 'wizhome-starter'), '00000000-0000-4000-8000-000000000111', 4,
+   'Working in ten minutes, as promised.', now() - interval '41 days'),
+  ('00000000-0000-4000-8000-000000000043', (select id from public.products where slug = 'wiznet-router'), '00000000-0000-4000-8000-000000000112', 4,
+   'Thick old walls and still no dead spot under the staircase.', now() - interval '29 days'),
+  ('00000000-0000-4000-8000-000000000044', (select id from public.products where slug = 'wizkeys-mechanical'), '00000000-0000-4000-8000-000000000105', 5,
+   'I own five keyboards. This is the one plugged in.', now() - interval '16 days'),
+  ('00000000-0000-4000-8000-000000000045', (select id from public.products where slug = 'wizkeys-full'), '00000000-0000-4000-8000-000000000107', 4,
+   'Simple and quiet. Good for a shared hostel room at 2 am.', now() - interval '47 days'),
+  ('00000000-0000-4000-8000-000000000046', (select id from public.products where slug = 'wizcharge-65'), '00000000-0000-4000-8000-000000000115', 5,
+   'I travel with one plug now.', now() - interval '13 days'),
+  ('00000000-0000-4000-8000-000000000047', (select id from public.products where slug = 'wizpack-daily'), '00000000-0000-4000-8000-000000000107', 5,
+   'Survived a whole Lucknow monsoon. Laptop, lab coat and tiffin, all dry.', now() - interval '18 days'),
+  ('00000000-0000-4000-8000-000000000048', (select id from public.products where slug = 'wizpack-leather'), '00000000-0000-4000-8000-000000000108', 5,
+   'I get asked about it weekly. It looks better with every scratch.', now() - interval '35 days'),
+  ('00000000-0000-4000-8000-000000000049', (select id from public.products where slug = 'wizrig-tower'), '00000000-0000-4000-8000-000000000114', 5,
+   'Every game on ultra, and it streams at the same time. The glow is a bonus.', now() - interval '7 days'),
+  ('00000000-0000-4000-8000-000000000050', (select id from public.products where slug = 'wizbook-storm'), '00000000-0000-4000-8000-000000000114', 4,
+   'Fast and gorgeous. The fans are audible in big games.', now() - interval '26 days'),
+  ('00000000-0000-4000-8000-000000000051', (select id from public.products where slug = 'wizplay-controller'), '00000000-0000-4000-8000-000000000114', 5,
+   'The best controller I have used at this price.', now() - interval '5 days'),
+  ('00000000-0000-4000-8000-000000000052', (select id from public.products where slug = 'wizvision-vr'), '00000000-0000-4000-8000-000000000105', 5,
+   'My parents visited for a weekend and would not give it back.', now() - interval '19 days'),
+  ('00000000-0000-4000-8000-000000000053', (select id from public.products where slug = 'wizmouse-pro'), '00000000-0000-4000-8000-000000000114', 5,
+   'Light as air. My aim has no more excuses.', now() - interval '12 days'),
+  ('00000000-0000-4000-8000-000000000054', (select id from public.products where slug = 'wizkeys-colour'), '00000000-0000-4000-8000-000000000113', 5,
+   'Cheers up my whole desk. The yellow key is my favourite.', now() - interval '6 days'),
+  ('00000000-0000-4000-8000-000000000055', (select id from public.products where slug = 'wizfly-explorer'), '00000000-0000-4000-8000-000000000115', 5,
+   'Rock steady over the Konkan coast in proper wind.', now() - interval '10 days'),
+  ('00000000-0000-4000-8000-000000000056', (select id from public.products where slug = 'wizfly-mini'), '00000000-0000-4000-8000-000000000115', 4,
+   'So easy to fly, and it fits in a jacket. Watch it in strong wind.', now() - interval '17 days'),
+  ('00000000-0000-4000-8000-000000000057', (select id from public.products where slug = 'wizlens-35'), '00000000-0000-4000-8000-000000000104', 5,
+   'It has not left my camera.', now() - interval '28 days')
+on conflict do nothing;
+
+-- Community ---------------------------------------------------------------------
+
+insert into public.posts (id, user_id, product_id, title, caption, image_path, created_at) values
+  ('00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000115', (select id from public.products where slug = 'wizfly-mini'), 'Goa before breakfast',
+   'Up at five, no wind, nobody on the sand except two dogs and me. Flown out over the water, well clear of people, with the zoom doing the work.',
+   'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=1200&q=75&auto=format&fit=crop', now() - interval '30 hours'),
+  ('00000000-0000-4000-8000-000000000202', '00000000-0000-4000-8000-000000000104', (select id from public.products where slug = 'wizphone-vision'), 'Rain is a free reflector',
+   'The Gateway, two minutes after the rain stopped. No tripod. I held the phone upside down, a finger above a puddle.',
+   'https://images.unsplash.com/photo-1529253355930-ddbe423a2ac7?w=1200&q=75&auto=format&fit=crop', now() - interval '52 hours'),
+  ('00000000-0000-4000-8000-000000000203', '00000000-0000-4000-8000-000000000110', (select id from public.products where slug = 'wizmic-studio'), 'Garage to studio, one year on',
+   'Twelve months ago this was a scooter and paint tins. Episode 50 goes out on Friday.',
+   'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1200&q=75&auto=format&fit=crop', now() - interval '74 hours'),
+  ('00000000-0000-4000-8000-000000000204', '00000000-0000-4000-8000-000000000102', null, 'What should we put on the shelf next?',
+   'I am planning the summer range this week. Tell me the one thing you wish we sold, and what is wrong with the version you have now.',
+   null, now() - interval '96 hours'),
+  ('00000000-0000-4000-8000-000000000205', '00000000-0000-4000-8000-000000000109', (select id from public.products where slug = 'wizwatch-sport'), 'Stairs count',
+   'No hills nearby? Find stairs. Six rounds, walk down, and stop while you still like it. The watch counts the climb for you.',
+   'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=1200&q=75&auto=format&fit=crop', now() - interval '118 hours'),
+  ('00000000-0000-4000-8000-000000000206', '00000000-0000-4000-8000-000000000112', (select id from public.products where slug = 'wizhome-pendant'), 'First finished room',
+   'Eight months of dust and one room is done. Lights warm up at sunset without anybody touching a switch.',
+   'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=1200&q=75&auto=format&fit=crop', now() - interval '142 hours'),
+  ('00000000-0000-4000-8000-000000000207', '00000000-0000-4000-8000-000000000108', (select id from public.products where slug = 'wizpad-sketch'), 'Paint first, tablet second',
+   'I still start with real paint, then finish on the Sketch. The mess gives me ideas and the undo button saves my evening.',
+   'https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1200&q=75&auto=format&fit=crop', now() - interval '166 hours'),
+  ('00000000-0000-4000-8000-000000000208', '00000000-0000-4000-8000-000000000114', (select id from public.products where slug = 'wizrig-tower'), 'Tower or laptop?',
+   'I have both and people keep asking. The Tower for ultra settings and streaming. The Storm if you ever leave your room. I live in Bengaluru traffic, so: Tower.',
+   null, now() - interval '190 hours'),
+  ('00000000-0000-4000-8000-000000000209', '00000000-0000-4000-8000-000000000113', (select id from public.products where slug = 'wizkeys-colour'), 'One in, one out',
+   'My desk rule: nothing new arrives until something leaves. The colourful keyboard cost me a lamp, two mugs and a stapler.',
+   'https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?w=1200&q=75&auto=format&fit=crop', now() - interval '215 hours'),
+  ('00000000-0000-4000-8000-000000000210', '00000000-0000-4000-8000-000000000107', (select id from public.products where slug = 'wizpad-ultra'), 'Anatomy, week nine',
+   'Borrowed my roommate’s WizPad Ultra to draw this until I could do it with my eyes shut. Saving up for my own.',
+   'https://images.unsplash.com/photo-1592496001020-d31bd830651f?w=1200&q=75&auto=format&fit=crop', now() - interval '262 hours'),
+  ('00000000-0000-4000-8000-000000000211', '00000000-0000-4000-8000-000000000111', (select id from public.products where slug = 'wiztv-glow-55'), 'Friday film night, rules',
+   'Rule 1: phones in the basket. Rule 2: whoever chose the film makes the popcorn. Rule 3: Chintu the vacuum cleans up after.',
+   'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=1200&q=75&auto=format&fit=crop', now() - interval '310 hours'),
+  ('00000000-0000-4000-8000-000000000212', '00000000-0000-4000-8000-000000000105', (select id from public.products where slug = 'wizkeys-mechanical'), 'Four hours, no notifications',
+   'I turned everything off and finished a week of work before lunch. Suspicious.',
+   'https://images.unsplash.com/photo-1484417894907-623942c8ee29?w=1200&q=75&auto=format&fit=crop', now() - interval '356 hours'),
+  ('00000000-0000-4000-8000-000000000213', '00000000-0000-4000-8000-000000000103', null, 'Bring us your dead gadgets',
+   'We take back anything with a plug or a battery, whoever made it. What works gets repaired and donated. What does not gets stripped for parts, like these.',
+   'https://images.unsplash.com/photo-1555664424-778a1e5e1b48?w=1200&q=75&auto=format&fit=crop', now() - interval '404 hours'),
+  ('00000000-0000-4000-8000-000000000214', '00000000-0000-4000-8000-000000000106', (select id from public.products where slug = 'wizsound-air'), 'Analogue morning',
+   'First hour of the day: paper, filter coffee, headphones on with nothing playing. The quiet is the point.',
+   'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=1200&q=75&auto=format&fit=crop', now() - interval '452 hours'),
+  ('00000000-0000-4000-8000-000000000215', '00000000-0000-4000-8000-000000000115', (select id from public.products where slug = 'wizfly-explorer'), 'Four seasons in one battery',
+   'Took off in sunshine, filmed through cloud, landed in hail. 34 minutes on the box, 29 with me shouting at the sky.',
+   'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200&q=75&auto=format&fit=crop', now() - interval '500 hours')
+on conflict do nothing;
+
+insert into public.comments (id, post_id, parent_id, user_id, body, created_at) values
+  ('00000000-0000-4000-8000-000000000301', '00000000-0000-4000-8000-000000000201', null, '00000000-0000-4000-8000-000000000104', 'The colour of that water! What time was this exactly?', now() - interval '28 hours'),
+  ('00000000-0000-4000-8000-000000000304', '00000000-0000-4000-8000-000000000201', null, '00000000-0000-4000-8000-000000000101', 'This is our new wallpaper at the office. May we feature it in the journal?', now() - interval '24 hours'),
+  ('00000000-0000-4000-8000-000000000306', '00000000-0000-4000-8000-000000000201', null, '00000000-0000-4000-8000-000000000108', 'I live forty minutes away and have never seen it look like this. Rude.', now() - interval '20 hours'),
+  ('00000000-0000-4000-8000-000000000307', '00000000-0000-4000-8000-000000000202', null, '00000000-0000-4000-8000-000000000115', 'Handheld?! That is absurd.', now() - interval '50 hours'),
+  ('00000000-0000-4000-8000-000000000309', '00000000-0000-4000-8000-000000000202', null, '00000000-0000-4000-8000-000000000107', 'Is the Vision worth it over the Lite if I mostly photograph lecture slides?', now() - interval '44 hours'),
+  ('00000000-0000-4000-8000-000000000312', '00000000-0000-4000-8000-000000000203', null, '00000000-0000-4000-8000-000000000114', 'That wall of guitars. Which one gets played?', now() - interval '73 hours'),
+  ('00000000-0000-4000-8000-000000000314', '00000000-0000-4000-8000-000000000203', null, '00000000-0000-4000-8000-000000000108', 'Congratulations on 50! Your show got me through a book deadline.', now() - interval '66 hours'),
+  ('00000000-0000-4000-8000-000000000315', '00000000-0000-4000-8000-000000000203', null, '00000000-0000-4000-8000-000000000103', 'Fifty episodes and the arm still holds. If the spring ever loosens, there is a small screw under the cap.', now() - interval '60 hours'),
+  ('00000000-0000-4000-8000-000000000317', '00000000-0000-4000-8000-000000000204', null, '00000000-0000-4000-8000-000000000112', 'A fan regulator that does not hum. Mine sounds like a mixer grinder at 2 am.', now() - interval '95 hours'),
+  ('00000000-0000-4000-8000-000000000319', '00000000-0000-4000-8000-000000000204', null, '00000000-0000-4000-8000-000000000105', 'A keyboard with a volume knob.', now() - interval '92 hours'),
+  ('00000000-0000-4000-8000-000000000322', '00000000-0000-4000-8000-000000000204', null, '00000000-0000-4000-8000-000000000109', 'A head torch that does not bounce.', now() - interval '88 hours'),
+  ('00000000-0000-4000-8000-000000000325', '00000000-0000-4000-8000-000000000204', null, '00000000-0000-4000-8000-000000000111', 'A remote that beeps when it is under the sofa.', now() - interval '80 hours'),
+  ('00000000-0000-4000-8000-000000000326', '00000000-0000-4000-8000-000000000205', null, '00000000-0000-4000-8000-000000000107', 'The hospital has nine floors. I have been training this whole time.', now() - interval '117 hours'),
+  ('00000000-0000-4000-8000-000000000328', '00000000-0000-4000-8000-000000000205', null, '00000000-0000-4000-8000-000000000106', 'Stop while you still like it is also good writing advice.', now() - interval '110 hours'),
+  ('00000000-0000-4000-8000-000000000329', '00000000-0000-4000-8000-000000000206', null, '00000000-0000-4000-8000-000000000111', 'That yellow chair!', now() - interval '141 hours'),
+  ('00000000-0000-4000-8000-000000000331', '00000000-0000-4000-8000-000000000206', null, '00000000-0000-4000-8000-000000000113', 'The empty wall is the best part. Keep it empty.', now() - interval '133 hours'),
+  ('00000000-0000-4000-8000-000000000332', '00000000-0000-4000-8000-000000000206', null, '00000000-0000-4000-8000-000000000103', 'If the sunset scene drifts as the days get longer, set it to follow your location and it will keep up.', now() - interval '130 hours'),
+  ('00000000-0000-4000-8000-000000000334', '00000000-0000-4000-8000-000000000207', null, '00000000-0000-4000-8000-000000000113', 'Do you photograph the paint or scan it?', now() - interval '165 hours'),
+  ('00000000-0000-4000-8000-000000000336', '00000000-0000-4000-8000-000000000207', null, '00000000-0000-4000-8000-000000000104', 'Morning window or afternoon window? Asking professionally.', now() - interval '160 hours'),
+  ('00000000-0000-4000-8000-000000000338', '00000000-0000-4000-8000-000000000208', null, '00000000-0000-4000-8000-000000000105', 'How loud is the Tower next to a microphone?', now() - interval '189 hours'),
+  ('00000000-0000-4000-8000-000000000340', '00000000-0000-4000-8000-000000000208', null, '00000000-0000-4000-8000-000000000110', 'As someone who listens for a living: put it under the desk, on felt.', now() - interval '180 hours'),
+  ('00000000-0000-4000-8000-000000000341', '00000000-0000-4000-8000-000000000209', null, '00000000-0000-4000-8000-000000000105', 'I have five keyboards and I feel judged.', now() - interval '214 hours'),
+  ('00000000-0000-4000-8000-000000000343', '00000000-0000-4000-8000-000000000209', null, '00000000-0000-4000-8000-000000000106', 'What if the thing that leaves is my motivation?', now() - interval '204 hours'),
+  ('00000000-0000-4000-8000-000000000345', '00000000-0000-4000-8000-000000000210', null, '00000000-0000-4000-8000-000000000108', 'As an illustrator: this is genuinely good line work.', now() - interval '261 hours'),
+  ('00000000-0000-4000-8000-000000000347', '00000000-0000-4000-8000-000000000210', null, '00000000-0000-4000-8000-000000000102', 'We have a student price. Send the care team a note and Sana will sort you out.', now() - interval '250 hours'),
+  ('00000000-0000-4000-8000-000000000349', '00000000-0000-4000-8000-000000000211', null, '00000000-0000-4000-8000-000000000112', 'Chintu has rights too.', now() - interval '309 hours'),
+  ('00000000-0000-4000-8000-000000000351', '00000000-0000-4000-8000-000000000211', null, '00000000-0000-4000-8000-000000000101', 'Rule 4: send us the list of films.', now() - interval '298 hours'),
+  ('00000000-0000-4000-8000-000000000352', '00000000-0000-4000-8000-000000000212', null, '00000000-0000-4000-8000-000000000106', 'Teach me.', now() - interval '355 hours'),
+  ('00000000-0000-4000-8000-000000000354', '00000000-0000-4000-8000-000000000212', null, '00000000-0000-4000-8000-000000000113', 'And a clear desk.', now() - interval '346 hours'),
+  ('00000000-0000-4000-8000-000000000356', '00000000-0000-4000-8000-000000000213', null, '00000000-0000-4000-8000-000000000112', 'Even a 1994 cordless phone?', now() - interval '403 hours'),
+  ('00000000-0000-4000-8000-000000000359', '00000000-0000-4000-8000-000000000213', null, '00000000-0000-4000-8000-000000000107', 'Do you take single earbuds? Asking for my entire hostel.', now() - interval '390 hours'),
+  ('00000000-0000-4000-8000-000000000361', '00000000-0000-4000-8000-000000000214', null, '00000000-0000-4000-8000-000000000108', 'Nothing playing is my favourite album.', now() - interval '451 hours'),
+  ('00000000-0000-4000-8000-000000000362', '00000000-0000-4000-8000-000000000214', null, '00000000-0000-4000-8000-000000000110', 'As a producer I should object. I do not.', now() - interval '440 hours'),
+  ('00000000-0000-4000-8000-000000000363', '00000000-0000-4000-8000-000000000215', null, '00000000-0000-4000-8000-000000000109', 'So, a normal Tuesday in Meghalaya.', now() - interval '499 hours'),
+  ('00000000-0000-4000-8000-000000000365', '00000000-0000-4000-8000-000000000215', null, '00000000-0000-4000-8000-000000000114', 'How does it hold up in that wind?', now() - interval '488 hours')
+on conflict do nothing;
+
+insert into public.comments (id, post_id, parent_id, user_id, body, created_at) values
+  ('00000000-0000-4000-8000-000000000302', '00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000301', '00000000-0000-4000-8000-000000000115', 'About 07:10. The sun cleared the palms ten minutes earlier.', now() - interval '27 hours'),
+  ('00000000-0000-4000-8000-000000000303', '00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000301', '00000000-0000-4000-8000-000000000104', 'Setting an alarm for my next trip.', now() - interval '26 hours'),
+  ('00000000-0000-4000-8000-000000000305', '00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000304', '00000000-0000-4000-8000-000000000115', 'Yes please!', now() - interval '23 hours'),
+  ('00000000-0000-4000-8000-000000000308', '00000000-0000-4000-8000-000000000202', '00000000-0000-4000-8000-000000000307', '00000000-0000-4000-8000-000000000104', 'My elbow was in the puddle, if we are being honest.', now() - interval '49 hours'),
+  ('00000000-0000-4000-8000-000000000310', '00000000-0000-4000-8000-000000000202', '00000000-0000-4000-8000-000000000309', '00000000-0000-4000-8000-000000000102', 'Honest answer: no. Keep the Lite and spend the difference on something fun.', now() - interval '43 hours'),
+  ('00000000-0000-4000-8000-000000000311', '00000000-0000-4000-8000-000000000202', '00000000-0000-4000-8000-000000000309', '00000000-0000-4000-8000-000000000107', 'Sold on the honesty.', now() - interval '42 hours'),
+  ('00000000-0000-4000-8000-000000000313', '00000000-0000-4000-8000-000000000203', '00000000-0000-4000-8000-000000000312', '00000000-0000-4000-8000-000000000110', 'The cheapest one, always.', now() - interval '72 hours'),
+  ('00000000-0000-4000-8000-000000000316', '00000000-0000-4000-8000-000000000203', '00000000-0000-4000-8000-000000000315', '00000000-0000-4000-8000-000000000110', 'You just saved me an afternoon. Thank you.', now() - interval '58 hours'),
+  ('00000000-0000-4000-8000-000000000318', '00000000-0000-4000-8000-000000000204', '00000000-0000-4000-8000-000000000317', '00000000-0000-4000-8000-000000000102', 'Silent regulators are on the list. I have three running at home.', now() - interval '94 hours'),
+  ('00000000-0000-4000-8000-000000000320', '00000000-0000-4000-8000-000000000204', '00000000-0000-4000-8000-000000000319', '00000000-0000-4000-8000-000000000113', 'Seconded. In cream, please.', now() - interval '91 hours'),
+  ('00000000-0000-4000-8000-000000000321', '00000000-0000-4000-8000-000000000204', '00000000-0000-4000-8000-000000000319', '00000000-0000-4000-8000-000000000114', 'Thirded. Any colour that glows.', now() - interval '90 hours'),
+  ('00000000-0000-4000-8000-000000000323', '00000000-0000-4000-8000-000000000204', '00000000-0000-4000-8000-000000000322', '00000000-0000-4000-8000-000000000102', 'Do you want to test two for us?', now() - interval '86 hours'),
+  ('00000000-0000-4000-8000-000000000324', '00000000-0000-4000-8000-000000000204', '00000000-0000-4000-8000-000000000322', '00000000-0000-4000-8000-000000000109', 'I have never typed yes faster.', now() - interval '85 hours'),
+  ('00000000-0000-4000-8000-000000000327', '00000000-0000-4000-8000-000000000205', '00000000-0000-4000-8000-000000000326', '00000000-0000-4000-8000-000000000109', 'You are ready for a mountain.', now() - interval '116 hours'),
+  ('00000000-0000-4000-8000-000000000330', '00000000-0000-4000-8000-000000000206', '00000000-0000-4000-8000-000000000329', '00000000-0000-4000-8000-000000000112', 'Rescued off a kabadiwala’s cart and reupholstered. Badly, but do not zoom in.', now() - interval '140 hours'),
+  ('00000000-0000-4000-8000-000000000333', '00000000-0000-4000-8000-000000000206', '00000000-0000-4000-8000-000000000332', '00000000-0000-4000-8000-000000000112', 'Done. Thank you!', now() - interval '128 hours'),
+  ('00000000-0000-4000-8000-000000000335', '00000000-0000-4000-8000-000000000207', '00000000-0000-4000-8000-000000000334', '00000000-0000-4000-8000-000000000108', 'Photograph, next to a window. Good enough for colour.', now() - interval '164 hours'),
+  ('00000000-0000-4000-8000-000000000337', '00000000-0000-4000-8000-000000000207', '00000000-0000-4000-8000-000000000336', '00000000-0000-4000-8000-000000000108', 'Morning. I knew you would ask.', now() - interval '158 hours'),
+  ('00000000-0000-4000-8000-000000000339', '00000000-0000-4000-8000-000000000208', '00000000-0000-4000-8000-000000000338', '00000000-0000-4000-8000-000000000114', 'My viewers have never mentioned it, and they mention everything.', now() - interval '188 hours'),
+  ('00000000-0000-4000-8000-000000000342', '00000000-0000-4000-8000-000000000209', '00000000-0000-4000-8000-000000000341', '00000000-0000-4000-8000-000000000113', 'Four too many. I counted.', now() - interval '213 hours'),
+  ('00000000-0000-4000-8000-000000000344', '00000000-0000-4000-8000-000000000209', '00000000-0000-4000-8000-000000000343', '00000000-0000-4000-8000-000000000113', 'Then you may keep the mug.', now() - interval '203 hours'),
+  ('00000000-0000-4000-8000-000000000346', '00000000-0000-4000-8000-000000000210', '00000000-0000-4000-8000-000000000345', '00000000-0000-4000-8000-000000000107', 'As a student: please write that on my exam.', now() - interval '260 hours'),
+  ('00000000-0000-4000-8000-000000000348', '00000000-0000-4000-8000-000000000210', '00000000-0000-4000-8000-000000000347', '00000000-0000-4000-8000-000000000107', 'You are joking. Thank you!', now() - interval '248 hours'),
+  ('00000000-0000-4000-8000-000000000350', '00000000-0000-4000-8000-000000000211', '00000000-0000-4000-8000-000000000349', '00000000-0000-4000-8000-000000000111', 'Chintu gets the crumbs. It is a fair deal.', now() - interval '308 hours'),
+  ('00000000-0000-4000-8000-000000000353', '00000000-0000-4000-8000-000000000212', '00000000-0000-4000-8000-000000000352', '00000000-0000-4000-8000-000000000105', 'Phone in another room. That is the entire method.', now() - interval '354 hours'),
+  ('00000000-0000-4000-8000-000000000355', '00000000-0000-4000-8000-000000000212', '00000000-0000-4000-8000-000000000354', '00000000-0000-4000-8000-000000000105', 'There it is.', now() - interval '345 hours'),
+  ('00000000-0000-4000-8000-000000000357', '00000000-0000-4000-8000-000000000213', '00000000-0000-4000-8000-000000000356', '00000000-0000-4000-8000-000000000103', 'Especially a 1994 cordless phone.', now() - interval '402 hours'),
+  ('00000000-0000-4000-8000-000000000358', '00000000-0000-4000-8000-000000000213', '00000000-0000-4000-8000-000000000356', '00000000-0000-4000-8000-000000000112', 'On its way.', now() - interval '401 hours'),
+  ('00000000-0000-4000-8000-000000000360', '00000000-0000-4000-8000-000000000213', '00000000-0000-4000-8000-000000000359', '00000000-0000-4000-8000-000000000103', 'We do. Post them in any small box.', now() - interval '388 hours'),
+  ('00000000-0000-4000-8000-000000000364', '00000000-0000-4000-8000-000000000215', '00000000-0000-4000-8000-000000000363', '00000000-0000-4000-8000-000000000115', 'I am coming to visit and I am bringing a towel.', now() - interval '498 hours'),
+  ('00000000-0000-4000-8000-000000000366', '00000000-0000-4000-8000-000000000215', '00000000-0000-4000-8000-000000000365', '00000000-0000-4000-8000-000000000115', 'Better than I did.', now() - interval '486 hours')
+on conflict do nothing;
+
+-- Members like about half of what the others post.
+insert into public.post_likes (post_id, user_id)
+select p.id, m.id
+from public.posts p
+cross join public.profiles m
+where p.id::text like '00000000-0000-4000-8000-%'
+  and m.id::text like '00000000-0000-4000-8000-%'
+  and m.id <> p.user_id
+  and abs(hashtext(p.id::text || m.id::text)) % 100 < 58
+on conflict do nothing;
+
+-- Journal -----------------------------------------------------------------------
+
+insert into public.blog_posts (id, slug, title, excerpt, category, tags, image_url, author_name, published_at, content) values
+  ('00000000-0000-4000-8000-000000000401', 'ira-goa-by-drone', 'Ira, two drones and a very early morning',
+   'Ira Kapoor posted a photo of Goa just after sunrise and our whole office changed its wallpaper. We asked how it was made.',
+   'Community', array['drones', 'travel', 'photography'], 'https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=1200&q=75&auto=format&fit=crop', 'Maya Iyer', now() - interval '1 days',
+   'Ira Kapoor films places for a living and lives in New Delhi, in theory. In practice Ira was on a beach in Goa at five in the morning last week, waiting for the wind to drop.
+
+> The coast is awake long before the light is. You are never the first one there.
+
+## The kit fits in a jacket
+
+Ira carries two drones. The [WizFly Explorer](/product/wizfly-explorer) handles coastlines and weather. The [WizFly Mini](/product/wizfly-mini) handles everything else, because it folds down to the size of a sandwich and weighs under 250 g.
+
+The Goa photo was the Mini. Ira stood well back, stayed clear of people and let the zoom do the work.
+
+## Three habits worth stealing
+
+- **Scout on foot the evening before.** You learn where the palms and wires are while you can still see them.
+- **Fly the first battery without filming.** Nerves show up in footage.
+- **Pack one charger.** The [WizCharge 65W](/product/wizcharge-65) covers the drone, the phone and the laptop.
+
+## Before you fly
+
+Check the airspace map on Digital Sky every time, even for a beach you know. Stay in the green, keep well clear of airports, forts and crowds, and ask the local police station when you are unsure.
+
+Ira''s next stop is Shillong, where Nina Lyngdoh has promised rain.'),
+  ('00000000-0000-4000-8000-000000000402', 'which-wizphone', 'Which WizPhone is yours?',
+   'Five phones, one honest question: what do you do with it most? Our head of product talks some people out of spending more.',
+   'Buying guides', array['phones'], 'https://images.unsplash.com/photo-1567581935884-3349723552ca?w=1200&q=75&auto=format&fit=crop', 'Rohan Mehta', now() - interval '6 days',
+   'People ask me which phone is best. The better question is what you do with one on an ordinary Tuesday.
+
+## You take photos
+
+Choose the [WizPhone Vision](/product/wizphone-vision). It has three lenses, and it is what Priya Shah held over a puddle for the Gateway picture everyone in the community is talking about.
+
+If you want most of that camera with a longer battery, the [WizPhone Pro X](/product/wizphone-pro-x) is the all-rounder.
+
+## You watch and play
+
+The [WizPhone Edge](/product/wizphone-edge) has the biggest screen and the loudest speakers. Karan Verma calls it superb for games and recommends a case. I agree about the case.
+
+## You carry too much already
+
+The [WizPhone Air](/product/wizphone-air) weighs 158 g. Ira Kapoor travels with it and keeps forgetting which pocket it is in.
+
+## You want a phone, and that is all
+
+Buy the [WizPhone Lite](/product/wizphone-lite) and stop reading. Aisha Rahman asked me last week if it was worth paying more to photograph lecture slides. It is not.
+
+> The best phone is the cheapest one that does the thing you do every day.
+
+Still unsure? Ask in the community. Somebody there owns the one you are looking at.'),
+  ('00000000-0000-4000-8000-000000000403', 'first-10k', 'Your first 10k, according to Nina',
+   'Running coach Nina Lyngdoh has taken forty beginners to their first 10k. The plan is slower than you think.',
+   'Community', array['running', 'wearables'], 'https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?w=1200&q=75&auto=format&fit=crop', 'Maya Iyer', now() - interval '12 days',
+   'Nina Lyngdoh coaches beginners in Shillong, where the hills start at the front door and so does the rain. Forty of them have now finished a 10k. Nina''s advice starts with doing less.
+
+## Eight weeks, three runs a week
+
+- **Run one is easy.** You should be able to complain about it out loud while running.
+- **Run two is stairs or hills.** Six rounds, walk down, and stop while you still like it.
+- **Run three is long.** Add ten minutes each week, never more.
+
+In summer, start before six. No finishing time is worth running through a May afternoon.
+
+## What to watch on your watch
+
+Beginners look at pace. Nina turns it off and leaves heart rate and time.
+
+> Pace is a mood. Heart rate is information.
+
+The [WizWatch Sport](/product/wizwatch-sport) has this plan built in, and it is the one Nina hands to beginners. The [WizWatch Elite](/product/wizwatch-elite) adds sleep tracking and a brighter display. The [WizBand](/product/wizband) does the basics for less than most running shoes.
+
+## Two things people forget
+
+Earbuds that stay in. Nina wears [WizBuds Pro](/product/wizbuds-pro), one ear at a time near traffic.
+
+And a rest day. Put it in the calendar like any other run.'),
+  ('00000000-0000-4000-8000-000000000404', 'battery-care', 'Make a battery last twice as long',
+   'Most of the phones that reach our repair bench have one tired part. Here is how to keep yours off the bench.',
+   'Care', array['repairs', 'batteries'], 'https://images.unsplash.com/photo-1517420704952-d9f39e95b43e?w=1200&q=75&auto=format&fit=crop', 'Sana Qureshi', now() - interval '19 days',
+   'I look after repairs. Seven out of ten phones on my bench need a new battery and nothing else, and most of those batteries aged early.
+
+## Heat is the enemy
+
+A phone on a dashboard in May ages more in an afternoon than in a normal month. Charge on a hard surface, not under a pillow, and take thick cases off if the phone gets warm.
+
+## Stay in the middle
+
+Batteries like to sit between 20% and 80%. You do not have to police it. Turn on the 80% limit in the battery settings and forget about it.
+
+- Overnight charging is fine with the limit on.
+- A full charge before a long train journey is fine too. That is what it is for.
+- Do not store a device flat. Leave it half full.
+
+## One good charger beats four bad ones
+
+Cheap chargers run hot. The [WizCharge 65W](/product/wizcharge-65) adjusts to whatever you plug in, so it will not push a pair of earbuds the way it pushes a laptop. If your power cuts out often, a surge protector is worth more than a second charger.
+
+## When it is time
+
+If your phone drops under 80% of its original capacity, we will fit a new battery in a day. And if the whole thing is beyond help, send it anyway. We strip it for parts, and those parts fix somebody else''s phone.'),
+  ('00000000-0000-4000-8000-000000000405', 'a-quieter-desk', 'A quieter desk in five small changes',
+   'Ananya Bose tidies desks to relax. We asked for five changes anyone can make in an afternoon.',
+   'Guides', array['desk', 'work'], 'https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=1200&q=75&auto=format&fit=crop', 'Maya Iyer', now() - interval '27 days',
+   'Ananya Bose designs interfaces in Kolkata and has one rule at home: nothing new arrives until something leaves. We asked for the short version.
+
+## 1. Lose the cables
+
+One cable is a line. Five are a nest. The [WizView 27](/product/wizview-27) takes picture and power over a single USB-C lead.
+
+## 2. Pick one keyboard
+
+Dev Kulkarni owns five and disagrees. Ananya suggests the [WizKeys Wireless Keyboard](/product/wizkeys-wireless), which pairs with three devices, or the [WizKeys Colour](/product/wizkeys-colour) if your desk needs cheering up.
+
+## 3. Light the wall, not the screen
+
+A lamp behind the monitor is easier on the eyes than one above it. The [WizHome Desk Lamp](/product/wizhome-lamp) warms up by itself as the evening goes on.
+
+## 4. Give your phone another room
+
+This is Dev''s contribution, and it is free. Four hours, no notifications, a week of work done before lunch.
+
+## 5. Leave something empty
+
+> The empty part of a desk is the part you think with.
+
+Take a photo before and after, and post it in the community. Ananya will count your mugs.'),
+  ('00000000-0000-4000-8000-000000000406', 'how-we-choose', 'How a product earns its place on our shelf',
+   'We say no to about nine in ten. Here is the test every product goes through before you see it.',
+   'Behind the store', array['products'], 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=1200&q=75&auto=format&fit=crop', 'Rohan Mehta', now() - interval '34 days',
+   'We could sell a thousand things. We sell fifty-five. Here is how something gets to be one of them.
+
+## Somebody has to live with it
+
+Every product spends a month in a real home, usually mine. The [WizHome Vacuum](/product/wizhome-vacuum) stayed for two, because my cat needed longer to reach a decision.
+
+It also has to live with India: dust, a wet July, and power that comes and goes.
+
+## It has to be repairable
+
+Sana Qureshi takes one apart before we order any. If the battery is glued in, the conversation is over.
+
+> If I cannot open it, you do not really own it.
+
+## It has to beat what we have
+
+New things replace old things. When the [WizSound Air](/product/wizsound-air) arrived, two other pairs of headphones left.
+
+## Customers get a vote
+
+Arjun Nair told us our first microphone picked up every horn outside the studio garage. The [WizMic Studio](/product/wizmic-studio) is the one that did not.
+
+I am planning the summer range now. Tell me what is missing in the community. Vikram Singh has already won me over on silent fan regulators.')
+on conflict do nothing;
+
+-- Careers -----------------------------------------------------------------------
+
+insert into public.jobs (id, title, department, location, type, description, requirements, created_at) values
+  ('00000000-0000-4000-8000-000000000501', 'Frontend Developer', 'Engineering', 'Bengaluru, or remote in India', 'Full-time',
+   'Build the storefront that people actually shop in. You will own features end to end, on phones first, and work beside Rohan and the product team every day.',
+   array['Three or more years with React', 'You care about speed and accessibility, and can show it', 'Comfortable with SQL', 'You write clearly'], now() - interval '9 days'),
+  ('00000000-0000-4000-8000-000000000502', 'Customer Care Specialist', 'Customer care', 'Bengaluru, Karnataka', 'Full-time',
+   'Help people choose well and fix things when they break. You spend one day a week at the repair bench with Sana, so you always know what you are talking about.',
+   array['Patience on a Monday', 'Good English and Hindi, and Kannada if you have it', 'Curiosity about how things work'], now() - interval '14 days'),
+  ('00000000-0000-4000-8000-000000000503', 'Product Photographer', 'Content', 'Bengaluru, Karnataka', 'Contract',
+   'Shoot the products and the people who use them. Six months, two shoot days a week, working with Maya on the journal and the shop.',
+   array['A portfolio with objects and people in it', 'Your own camera', 'You can light a black phone on a black desk'], now() - interval '4 days'),
+  ('00000000-0000-4000-8000-000000000504', 'Warehouse Assistant', 'Operations', 'Bengaluru, Karnataka', 'Part-time',
+   'Pick, pack and post, four mornings a week. We keep the parcels small, the cardboard recycled and the radio on.',
+   array['Mornings suit you', 'You can lift 15 kg', 'A good eye for detail'], now() - interval '21 days')
+on conflict do nothing;
+
+insert into public.job_applications (id, job_id, name, email, phone, cover_letter, created_at) values
+  ('00000000-0000-4000-8000-000000000601', '00000000-0000-4000-8000-000000000503', 'Priya Shah', 'priya@wiztech.example', '+91 00000 00142',
+   'You may know my Gateway picture in your community. I shoot weddings at weekends and would love to spend two weekdays on objects that hold still. I can move to Bengaluru for six months after the wedding season.', now() - interval '2 days'),
+  ('00000000-0000-4000-8000-000000000602', '00000000-0000-4000-8000-000000000501', 'Rahul Deshpande', 'rahul.deshpande@mail.example', '+91 00000 00176',
+   'I rebuilt a bus ticket site so it loads in under a second on an old phone. I would like to do the same for you, and I read your journal post on repairable products twice.', now() - interval '5 days'),
+  ('00000000-0000-4000-8000-000000000603', '00000000-0000-4000-8000-000000000502', 'Neha Joshi', 'neha.joshi@mail.example', '+91 00000 00118',
+   'Four years on a hotel front desk in Mysuru, and I fix radios for fun. A day a week at the repair bench is the reason I am writing.', now() - interval '7 days'),
+  ('00000000-0000-4000-8000-000000000604', '00000000-0000-4000-8000-000000000501', 'Farhan Ali', 'farhan.ali@mail.example', '+91 00000 00163',
+   'I lead the web team at a small bank and miss building things people enjoy. My side project is an accessible seat map used by two theatres.', now() - interval '8 days')
+on conflict do nothing;
+
+-- Visits ------------------------------------------------------------------------
+
+-- Sample traffic for the admin overview. To clear it before going live:
+-- delete from public.analytics_events where params ->> 'sample' = 'true';
+
+insert into public.analytics_events (name, params, path, user_id, created_at)
+select 'page_view', '{"sample": true}', '/product/' || p.slug,
+  case when u.role = 'user' and r.name = 'user' then u.id end,
+  now() - interval '30 days' * power((abs(hashtext(p.slug || u.id::text || r.name)) % 100000) / 100000.0, 1.3)
+from public.products p
+cross join public.profiles u
+cross join public.roles r
+where u.id::text like '00000000-0000-4000-8000-%'
+  and abs(hashtext(r.name || p.slug || u.id::text)) % 100 < 12 + abs(hashtext(p.slug)) % 45 + case when p.is_featured then 25 else 0 end
+  and not exists (select 1 from public.analytics_events where params ->> 'sample' = 'true' and path like '/product/%');
+
+insert into public.analytics_events (name, params, path, user_id, created_at)
+select 'page_view', '{"sample": true}', case (abs(hashtext(c.id::text || u.id::text)) % 10)
+    when 0 then '/blog' when 1 then '/blog' when 2 then '/social' when 3 then '/social' when 4 then '/careers'
+    when 5 then '/shop' when 6 then '/shop' when 7 then '/shop' else '/' end,
+  case when u.role = 'user' then u.id end,
+  now() - interval '30 days' * power((abs(hashtext(u.id::text || c.id::text)) % 100000) / 100000.0, 1.3)
+from public.comments c
+cross join public.profiles u
+where u.id::text like '00000000-0000-4000-8000-%'
+  and c.id::text like '00000000-0000-4000-8000-%'
+  and not exists (select 1 from public.analytics_events where params ->> 'sample' = 'true' and path not like '/product/%');

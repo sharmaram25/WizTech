@@ -1,0 +1,33 @@
+name: Keep Supabase awake
+
+# Supabase pauses a free project after a week with too little database activity. Its
+# docs say a few requests each day is typically enough, so this makes six.
+# GitHub emails you if a run fails. Delete this file if you move to a paid plan.
+#
+# GitHub switches off schedules in public repositories that have had no activity for 60
+# days. When it emails you about that, turn this back on in the Actions tab.
+
+on:
+  schedule:
+    - cron: '23 */4 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Write a heartbeat to the database
+        env:
+          # Both values are public: they ship in the storefront's own code.
+          SUPABASE_URL: https://yvjmcdubtjfliyufeffy.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_IkehNX555fJEt9xGpW2m8w_nKXr6__X
+        run: |
+          curl --silent --show-error --fail-with-body \
+            --retry 5 --retry-all-errors --retry-delay 20 --max-time 30 \
+            --request POST "$SUPABASE_URL/rest/v1/rpc/beat" \
+            --header "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            --header "Content-Type: application/json" \
+            --data '{}'

@@ -1,0 +1,22 @@
+{
+  "name": "wiztech",
+  "version": "1.0.0",
+  "description": "WizTech storefront: a proof-of-concept online store for web and mobile",
+  "private": true,
+  "workspaces": [
+    "client"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w client",
+    "build": "npm run build -w client",
+    "preview": "npm run preview -w client"
+  },
+  "keywords": [
+    "storefront",
+    "ecommerce",
+    "react",
+    "supabase"
+  ],
+  "author": "WizTech Developer",
+  "license": "MIT"
+}
