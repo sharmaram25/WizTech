@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { roomStyle } from '../../utils/colour';
-import { preloadPage } from '../../utils/pages';
 import Photo from '../ui/Photo';
 
 const Doors = ({ categories }) => (
@@ -14,7 +13,6 @@ const Doors = ({ categories }) => (
         />
         <Link
           to={`/shop?category=${category.slug}`}
-          onPointerEnter={() => preloadPage('/shop')}
           className="title absolute inset-0 flex items-end p-4 text-xl after:absolute after:inset-0 focus-visible:-outline-offset-4 sm:text-3xl lg:p-6"
         >
           <span className="whitespace-nowrap lg:rotate-180 lg:[writing-mode:vertical-rl]">{category.name}</span>

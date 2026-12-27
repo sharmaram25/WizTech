@@ -1,14 +1,18 @@
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
-import { Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { Suspense, useEffect, useLayoutEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { Toaster } from 'react-hot-toast';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { useShownLocation } from './hooks/useShownLocation';
 import useAuthStore, { isStaff } from './store/authStore';
 import useCartStore from './store/cartStore';
 import useDockStore from './store/dockStore';
 import useSettingsStore from './store/settingsStore';
 import { inkOn } from './utils/colour';
-import { changePage } from './utils/motion';
-import { pages, preloadPage } from './utils/pages';
+import { pages, preloadAll } from './utils/pages';
+import { prefetch, watchLinks } from './utils/prefetch';
+import { shopRequest } from './utils/requests';
 import { trackEvent } from './utils/track';
+import ConfirmDialog from './components/ui/ConfirmDialog';
 import ErrorBoundary from './components/ui/ErrorBoundary';
 import Skeleton from './components/ui/Skeleton';
 import Dock from './components/layout/Dock';
@@ -63,43 +67,15 @@ const Protected = ({ staffOnly = false, children }) => {
   return children;
 };
 
-// Where each page in the history was scrolled to.
-const scrollPositions = new Map();
-
-// The page on screen follows the address a moment later, so that the change can be
-// animated and the scroll position set in one go. This covers links, buttons and the
-// browser's own back and forward.
-const useShownLocation = () => {
-  const location = useLocation();
-  const arrivedBy = useNavigationType();
-  const [shown, setShown] = useState(location);
-  const latest = useRef(location);
-  latest.current = location;
-
-  useLayoutEffect(() => {
-    if (shown.key === location.key) return;
-
-    if (shown.pathname === location.pathname) {
-      setShown(location);
-      return;
-    }
-
-    scrollPositions.set(shown.key, window.scrollY);
-    preloadPage(location.pathname).then(() => {
-      if (latest.current !== location) return;
-      changePage(shown.pathname, location.pathname, () => {
-        flushSync(() => setShown(location));
-        window.scrollTo(0, arrivedBy === 'POP' ? scrollPositions.get(location.key) ?? 0 : 0);
-        document.querySelector('main').focus({ preventScroll: true });
-      });
-    });
-  }, [location, shown, arrivedBy]);
-
-  return shown;
+const toastOptions = {
+  duration: 3000,
+  style: { background: '#0b0b0c', color: '#ffffff', borderRadius: '999px', padding: '0.75rem 1.25rem', fontWeight: 600, boxShadow: '0 0 0 1px rgb(255 255 255 / 0.2), 0 10px 30px rgb(0 0 0 / 0.25)' },
+  success: { iconTheme: { primary: 'var(--accent)', secondary: '#0b0b0c' } },
+  error: { duration: 5000, iconTheme: { primary: '#ff8a80', secondary: '#0b0b0c' } }
 };
 
 const App = () => {
-  const location = useShownLocation();
+  const { shown: location, isChanging } = useShownLocation();
   const isDockOpen = useDockStore((state) => Boolean(state.panel));
   const initializeAuth = useAuthStore((state) => state.initializeAuth);
   const initialized = useAuthStore((state) => state.initialized);
@@ -113,6 +89,17 @@ const App = () => {
   useEffect(() => {
     loadSettings();
   }, [loadSettings]);
+
+  useEffect(watchLinks, []);
+
+  useEffect(() => {
+    // Once things are quiet, gets the next pages ready, and the shop, where most people go first.
+    const timer = setTimeout(() => {
+      preloadAll();
+      prefetch(shopRequest(new URLSearchParams()));
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (initialized) syncCart(userId);
@@ -129,6 +116,7 @@ const App = () => {
 
   return (
     <>
+      {isChanging && <div className="progress" role="progressbar" aria-label="Loading the page" />}
       <div inert={isDockOpen ? '' : undefined}>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-room">
           Skip to content
@@ -161,7 +149,10 @@ const App = () => {
         </main>
         <Footer />
       </div>
-      <Dock pathname={location.pathname} />
+      <Dock />
+      <ConfirmDialog />
+      {/* Outside the app's root, so that messages can be read and tapped over a dialog. */}
+      {createPortal(<div data-stays=""><Toaster position="top-center" toastOptions={toastOptions} /></div>, document.body)}
     </>
   );
 };

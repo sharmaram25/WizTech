@@ -8,13 +8,13 @@ import Skeleton from '../components/ui/Skeleton';
 import { useLoad } from '../hooks/useLoad';
 import { useTitle } from '../hooks/useTitle';
 import { listProducts } from '../services/catalogue';
-import { getArticle } from '../services/content';
 import Markdown, { productsIn } from '../utils/markdown';
+import { articleRequest } from '../utils/requests';
 import { longDate } from '../utils/time';
 
 const BlogPost = () => {
   const { slug } = useParams();
-  const { data: article, error, reload } = useLoad(`article:${slug}`, () => getArticle(slug));
+  const { data: article, error, reload } = useLoad(...articleRequest(slug));
   const slugs = article ? productsIn(article.content) : [];
   const { data: products = [] } = useLoad(slugs.length > 0 ? `products:in:${slug}` : null, () => listProducts({ slugs }));
 
@@ -28,7 +28,7 @@ const BlogPost = () => {
         ) : article === null ? (
           <Notice as="h1" title="This story is not here" action="All stories" to="/blog">It may have been taken down.</Notice>
         ) : (
-          <Skeleton className="h-[75vh]" />
+          <Skeleton className="h-screen" />
         )}
       </div>
     );

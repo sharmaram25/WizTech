@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Home, Search, ShoppingBag, Store, User } from 'lucide-react';
 import useCartStore, { countItems } from '../../store/cartStore';
 import useDockStore from '../../store/dockStore';
-import { flyToBag } from '../../utils/motion';
-import { preloadPage } from '../../utils/pages';
+import { useAdd } from '../../hooks/useAdd';
+import { useDismiss } from '../../hooks/useDismiss';
+import { useSwipeDown } from '../../hooks/useSwipeDown';
+import AddLabel from '../ui/AddLabel';
 import Button from '../ui/Button';
 import Photo from '../ui/Photo';
 import Price from '../ui/Price';
@@ -50,14 +52,30 @@ const useKeyboardSpace = (dock, isOpen) => {
   }, [dock, isOpen]);
 };
 
+// "/" or Ctrl+K opens search from anywhere, unless something is being typed or a dialog is open.
+const useSearchKey = (open) => {
+  useEffect(() => {
+    const handleKey = (event) => {
+      const isShortcut = event.key === '/' || (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey));
+      if (!isShortcut || event.target.closest('input, textarea, select, [role=dialog]') || document.getElementById('root').inert) return;
+      event.preventDefault();
+      open('search');
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [open]);
+};
+
 // One bar for the whole store, on phones and desktops alike. It opens into search, the
 // bag or the account, and offers the product on screen once its own button is out of sight.
-const Dock = ({ pathname }) => {
+const Dock = () => {
+  // The address itself, not the page on screen, so that a tap shows at once.
+  const { pathname } = useLocation();
   const dock = useRef(null);
   const content = useRef(null);
-  const { panel, offer, toggle, close } = useDockStore();
+  const { panel, offer, open, toggle, close } = useDockStore();
   const count = useCartStore((state) => countItems(state.lines));
-  const add = useCartStore((state) => state.add);
+  const [isAdded, addToBag] = useAdd();
   const isOpen = Boolean(panel);
   // Stays drawn while the dock closes around it.
   const lastPanel = useRef(null);
@@ -65,37 +83,43 @@ const Dock = ({ pathname }) => {
   const { Content } = items.find((item) => item.panel === lastPanel.current && lastPanel.current) ?? {};
 
   useKeyboardSpace(dock, isOpen);
+  useSearchKey(open);
+  useDismiss(isOpen, close);
+  const pull = useSwipeDown(dock, close);
 
+  // Covers the browser's own back and forward.
   useEffect(() => close(), [pathname, close]);
 
   useEffect(() => {
     if (!panel) return undefined;
 
     const opener = document.activeElement;
-    const handleKey = (event) => event.key === 'Escape' && close();
-    (content.current.querySelector('[data-autofocus]') ?? content.current).focus({ preventScroll: true });
+    const first = content.current.querySelector('[data-autofocus]') ?? content.current;
+    first.focus({ preventScroll: true });
+    first.select?.();
     document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', handleKey);
     return () => {
       document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKey);
       if (dock.current?.contains(opener)) opener.focus({ preventScroll: true });
     };
-  }, [panel, close]);
+  }, [panel]);
 
   const active = panel ? items.findIndex((item) => item.panel === panel) : placeOf(pathname);
   const showOffer = offer && !isOpen;
 
-  const handleOffer = (event) => {
-    add(offer);
-    flyToBag(event.currentTarget.parentElement.querySelector('img'));
-  };
+  // Every link in the dock closes it, also one to the page already on screen.
+  const handleClick = (event) => event.target.closest('a') && close();
 
   return (
     <>
-      {isOpen && <div className="fixed inset-0 z-40 animate-fade bg-black/55" onClick={close} aria-hidden="true" />}
+      <div
+        className={`fixed inset-0 z-40 bg-black/55 transition-opacity duration-300 ${isOpen ? '' : 'pointer-events-none opacity-0'}`}
+        onClick={close}
+        aria-hidden="true"
+      />
       <div
         ref={dock}
+        onClick={handleClick}
         className="dock night fixed inset-x-3 z-50 mx-auto overflow-hidden rounded-tile shadow-2xl ring-1 ring-white/20 transition-[max-width] duration-500 ease-spring"
         style={{
           maxWidth: isOpen ? '32rem' : '25rem',
@@ -114,6 +138,7 @@ const Dock = ({ pathname }) => {
             inert={isOpen ? undefined : ''}
             className="min-h-0 overflow-hidden outline-none"
           >
+            <div {...pull} className="grid h-5 place-items-center sm:hidden" aria-hidden="true"><span className="h-1 w-10 rounded-full bg-white/30" /></div>
             <div key={lastPanel.current} className="flex max-h-[min(38rem,calc(var(--view,100dvh)-7rem))] animate-fade flex-col">
               {Content && <Content />}
             </div>
@@ -132,7 +157,7 @@ const Dock = ({ pathname }) => {
                   <p className="truncate font-semibold">{offer.name}</p>
                   <Price product={offer} className="text-sm" />
                 </div>
-                <Button variant="accent" onClick={handleOffer} className="px-5">Add</Button>
+                <Button variant="accent" onClick={(event) => addToBag(offer, event.currentTarget.parentElement.querySelector('img'))} className="px-5"><AddLabel isAdded={isAdded}>Add</AddLabel></Button>
               </div>
             )}
           </div>
@@ -165,7 +190,7 @@ const Dock = ({ pathname }) => {
             );
 
             return to ? (
-              <Link key={label} to={to} className={look} aria-current={pathname === to ? 'page' : undefined} onPointerEnter={() => preloadPage(to)}>
+              <Link key={label} to={to} className={look} aria-current={pathname === to ? 'page' : undefined}>
                 {inside}
               </Link>
             ) : (

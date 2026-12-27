@@ -1,5 +1,5 @@
 import Doors from '../components/home/Doors';
-import Stage from '../components/home/Stage';
+import Stage, { StageSkeleton } from '../components/home/Stage';
 import ArticleCard from '../components/ui/ArticleCard';
 import { LoadError } from '../components/ui/Notice';
 import PostCard from '../components/ui/PostCard';
@@ -9,21 +9,14 @@ import Row, { SectionHead } from '../components/ui/Row';
 import Skeleton from '../components/ui/Skeleton';
 import { useLoad } from '../hooks/useLoad';
 import { useTitle } from '../hooks/useTitle';
-import { listCategories, listProducts, listTopReviews } from '../services/catalogue';
+import { listCategories, listProducts, listStage, listTopReviews } from '../services/catalogue';
 import { listPostsWithPhotos } from '../services/community';
 import { listArticles } from '../services/content';
 import useSettingsStore from '../store/settingsStore';
-import { vividness } from '../utils/colour';
-
-// The stage opens with the most colourful of the featured products.
-const loadStage = async () => {
-  const products = await listProducts({ featured: true, limit: 20 });
-  return products.filter((product) => product.image).sort((a, b) => vividness(b.tone) - vividness(a.tone)).slice(0, 7);
-};
 
 const Home = () => {
   const { name, tagline } = useSettingsStore((state) => state.settings);
-  const featured = useLoad('home:stage', loadStage);
+  const featured = useLoad('home:stage', listStage);
   const { data: categories = [] } = useLoad('categories', listCategories);
   const { data: onSale = [] } = useLoad('home:sale', () => listProducts({ onSale: true, limit: 12 }));
   const { data: newest = [] } = useLoad('home:newest', () => listProducts({ sort: 'newest', limit: 10 }));
@@ -42,7 +35,7 @@ const Home = () => {
       ) : featured.error ? (
         <div className="shell pb-8"><LoadError what="The shop" onRetry={featured.reload} /></div>
       ) : (
-        !featured.data && <div className="shell pb-8"><Skeleton className="h-[75svh]" /></div>
+        !featured.data && <StageSkeleton />
       )}
 
       <div className="sheet relative z-10 -mb-28 rounded-t-[2.5rem] pb-40 pt-14 sm:-mb-36 sm:pb-52 sm:pt-20">

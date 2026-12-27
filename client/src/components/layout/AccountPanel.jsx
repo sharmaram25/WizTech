@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import useAuthStore, { isStaff } from '../../store/authStore';
 import useDockStore from '../../store/dockStore';
@@ -7,6 +8,9 @@ import Button from '../ui/Button';
 const AccountPanel = () => {
   const { user, logout } = useAuthStore();
   const close = useDockStore((state) => state.close);
+  const { pathname, search, state } = useLocation();
+  // Brings people back to what they were doing.
+  const back = { from: state?.from ?? `${pathname}${search}` };
 
   if (!user) {
     return (
@@ -14,8 +18,8 @@ const AccountPanel = () => {
         <p className="title text-3xl">Hello there</p>
         <p className="mb-6 mt-2 text-mute">Sign in to keep your bag on every device, review what you buy and post in the community.</p>
         <div className="grid grid-cols-2 gap-2">
-          <Button to="/login" onClick={close} variant="accent">Sign in</Button>
-          <Button to="/register" onClick={close} variant="quiet">Sign up</Button>
+          <Button to="/login" state={back} variant="accent">Sign in</Button>
+          <Button to="/register" state={back} variant="quiet">Sign up</Button>
         </div>
       </div>
     );
@@ -38,9 +42,9 @@ const AccountPanel = () => {
       </div>
       <div className="grid grid-cols-2 gap-2">
         {isStaff(user) && (
-          <Button to="/admin" onClick={close} variant="accent" className="col-span-2">Run the store</Button>
+          <Button to="/admin" variant="accent" className="col-span-2">Run the store</Button>
         )}
-        <Button to="/profile" onClick={close} variant="quiet">Your profile</Button>
+        <Button to="/profile" variant="quiet">Your profile</Button>
         <Button onClick={handleLogout} variant="quiet">Sign out</Button>
       </div>
     </div>

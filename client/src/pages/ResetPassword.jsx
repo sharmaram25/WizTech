@@ -11,12 +11,10 @@ const ResetPassword = () => {
 
   const handleSubmit = async ({ newPassword }) => {
     const result = await updatePassword(newPassword);
-    if (result.success) {
-      toast.success('Your password has been changed');
-      navigate('/', { replace: true });
-    } else {
-      toast.error(result.message);
-    }
+    if (!result.success) return result.message;
+    toast.success('Your password has been changed');
+    navigate('/', { replace: true });
+    return null;
   };
 
   if (!initialized) return <AuthCard title="One moment" subtitle="Checking your link..." />;

@@ -6,6 +6,7 @@ import { useLoad } from '../../hooks/useLoad';
 import { addReview, deleteReview, listReviews } from '../../services/catalogue';
 import useAuthStore, { can } from '../../store/authStore';
 import { forget } from '../../utils/cache';
+import { confirm } from '../../utils/confirm';
 import Button from './Button';
 import Byline from './Byline';
 import Field from './Field';
@@ -71,7 +72,7 @@ const ProductReviews = ({ product }) => {
   };
 
   const handleDelete = async (review) => {
-    if (!window.confirm('Delete this review?')) return;
+    if (!(await confirm({ title: 'Delete this review?', text: 'It cannot be brought back.', action: 'Delete' }))) return;
     try {
       await deleteReview(review.id);
       toast.success('Review deleted');

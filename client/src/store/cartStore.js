@@ -33,7 +33,8 @@ const useCartStore = create(
       // Whose bag this is. Empty while shopping as a guest.
       ownerId: null,
 
-      setQuantity: (product, quantity) => {
+      // `at` puts a new line back where it was, after an undo.
+      setQuantity: (product, quantity, at = Infinity) => {
         const { lines, ownerId } = get();
         const line = toLine(product, quantity);
         const exists = lines.some((item) => item.id === line.id);
@@ -44,13 +45,16 @@ const useCartStore = create(
           return;
         }
 
-        set({ lines: exists ? lines.map((item) => (item.id === line.id ? line : item)) : [...lines, line] });
+        set({ lines: exists ? lines.map((item) => (item.id === line.id ? line : item)) : [...lines.slice(0, at), line, ...lines.slice(at)] });
         if (ownerId) save(() => saveCartItem(line.id, line.quantity));
       },
 
+      // Returns how many were added. That can be fewer than asked for, or none.
       add: (product, quantity = 1) => {
         const inBag = get().lines.find((item) => item.id === product.id)?.quantity ?? 0;
-        get().setQuantity(product, inBag + quantity);
+        const added = Math.min(quantity, Math.min(product.stock, MAX_PER_ITEM) - inBag);
+        if (added > 0) get().setQuantity(product, inBag + added);
+        return Math.max(added, 0);
       },
 
       clear: () => {
@@ -105,6 +109,9 @@ const useCartStore = create(
     }
   )
 );
+
+// Another tab changed the bag.
+window.addEventListener('storage', (event) => event.key === 'bag' && useCartStore.persist.rehydrate());
 
 export const countItems = (lines) => lines.reduce((count, line) => count + line.quantity, 0);
 export const sumPrices = (lines) => lines.reduce((total, line) => total + line.price * line.quantity, 0);

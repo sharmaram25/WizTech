@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { useLoad } from '../../hooks/useLoad';
 import { addComment, deleteComment, listComments } from '../../services/community';
 import useAuthStore, { can } from '../../store/authStore';
+import { confirm } from '../../utils/confirm';
 import Button from '../ui/Button';
 import Byline from '../ui/Byline';
 import { LoadError } from '../ui/Notice';
@@ -57,7 +58,7 @@ const Thread = ({ post, onChange }) => {
   };
 
   const handleDelete = async (comment) => {
-    if (!window.confirm('Delete this comment and any replies to it?')) return;
+    if (!(await confirm({ title: 'Delete this comment?', text: 'Any replies to it go too.', action: 'Delete' }))) return;
     try {
       await deleteComment(comment.id);
       refresh();

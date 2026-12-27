@@ -1,17 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { ArrowUpRight, Pause, Play } from 'lucide-react';
+import { useAdd } from '../../hooks/useAdd';
 import { useRoom } from '../../hooks/useRoom';
-import useCartStore from '../../store/cartStore';
+import useDockStore from '../../store/dockStore';
 import { roomStyle } from '../../utils/colour';
-import { flyToBag, prefersStill, rememberPhoto } from '../../utils/motion';
-import { prefetchProduct } from '../../utils/prefetch';
+import { prefersStill, rememberPhoto } from '../../utils/motion';
+import { STAGE_SIZES } from '../../utils/photo';
+import AddLabel from '../ui/AddLabel';
 import Button from '../ui/Button';
 import Photo from '../ui/Photo';
 import Price from '../ui/Price';
+import Skeleton from '../ui/Skeleton';
 
 const SECONDS_EACH = 6;
 const SWIPE = 45;
+
+const frame = 'relative -mt-16 flex min-h-[min(100svh,52rem)] flex-col justify-end sm:-mt-20 lg:min-h-[min(100svh,60rem)]';
+const words = 'shell relative z-10 pb-[calc(var(--dock-space)+0.5rem)]';
 
 // Fits the longest word of a name on one line, on any screen.
 const nameSize = (name) => {
@@ -22,8 +27,10 @@ const nameSize = (name) => {
 const Stage = ({ products }) => {
   const [index, setIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(() => !prefersStill());
-  const add = useCartStore((state) => state.add);
-  const section = useRef(null);
+  const [changedItself, setChangedItself] = useState(false);
+  const [isAdded, addToBag] = useAdd();
+  const isDockOpen = useDockStore((state) => Boolean(state.panel));
+  const photos = useRef(null);
   const startX = useRef(null);
   const count = products.length;
   const product = products[index % count];
@@ -31,29 +38,43 @@ const Stage = ({ products }) => {
   useRoom(product.tone);
 
   useEffect(() => {
-    if (!isPlaying || count < 2) return undefined;
+    if (!isPlaying || isDockOpen || count < 2) return undefined;
     const timer = setInterval(() => {
       // Holds still while the visitor is further down the page or in another tab.
-      if (!document.hidden && window.scrollY < window.innerHeight / 2) setIndex((current) => (current + 1) % count);
+      if (document.hidden || window.scrollY > window.innerHeight / 2) return;
+      setChangedItself(true);
+      setIndex((current) => (current + 1) % count);
     }, SECONDS_EACH * 1000);
     return () => clearInterval(timer);
-  }, [isPlaying, count]);
+  }, [isPlaying, isDockOpen, count]);
 
   const show = (next) => {
     setIsPlaying(false);
+    setChangedItself(false);
     setIndex((next + count) % count);
   };
 
-  const handlePointerUp = (event) => {
-    if (startX.current === null) return;
-    const distance = event.clientX - startX.current;
-    startX.current = null;
-    if (Math.abs(distance) > SWIPE) show(index + (distance < 0 ? 1 : -1));
+  const handleAdd = () => {
+    setIsPlaying(false);
+    addToBag(product, photos.current.querySelector('[data-photo]'));
   };
 
-  const handleAdd = () => {
-    add(product);
-    flyToBag(section.current.querySelector('[data-photo]'));
+  // The photo leans the way a finger pulls it, then the next one takes over.
+  const lean = (distance) => {
+    photos.current.style.translate = distance ? `${distance * 0.3}px` : '';
+    photos.current.style.transition = distance ? 'none' : '';
+  };
+
+  const handlePointerMove = (event) => {
+    if (startX.current !== null && event.pointerType === 'touch') lean(event.clientX - startX.current);
+  };
+
+  const handlePointerEnd = (event) => {
+    if (startX.current === null) return;
+    const distance = event.type === 'pointerup' ? event.clientX - startX.current : 0;
+    startX.current = null;
+    lean(0);
+    if (Math.abs(distance) > SWIPE) show(index + (distance < 0 ? 1 : -1));
   };
 
   // The one on screen, and its neighbours so that they are ready.
@@ -61,15 +82,15 @@ const Stage = ({ products }) => {
 
   return (
     <section
-      ref={section}
       aria-label="Featured products"
       onClick={rememberPhoto}
       onPointerDown={(event) => { startX.current = event.clientX; }}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={() => { startX.current = null; }}
-      className="relative -mt-16 flex min-h-[min(100svh,52rem)] touch-pan-y select-none flex-col justify-end overflow-clip sm:-mt-20 lg:min-h-[min(100svh,60rem)]"
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      className={`${frame} touch-pan-y select-none overflow-clip`}
     >
-      <div className="absolute inset-x-0 top-0 h-[68%] lg:left-auto lg:h-full lg:w-[66%]" aria-hidden="true">
+      <div ref={photos} className="absolute inset-x-0 top-0 h-[68%] transition-[translate] duration-500 ease-spring lg:left-auto lg:h-full lg:w-[66%]" aria-hidden="true">
         {products.map((item, i) => isNear(i) && (
           <div
             key={item.id}
@@ -79,16 +100,17 @@ const Stage = ({ products }) => {
             <Photo
               src={item.image}
               slug={i === index ? item.slug : undefined}
-              sizes="(min-width: 1024px) 66vw, 100vw"
-              priority={i === index}
+              sizes={STAGE_SIZES}
+              // Only the first. The others must not hold up the change while they are decoded.
+              priority={i === 0}
               className="stage-photo h-full w-full"
             />
           </div>
         ))}
       </div>
 
-      <div className="shell relative z-10 pb-[calc(var(--dock-space)+0.5rem)]">
-        <div key={product.id} aria-live={isPlaying ? 'off' : 'polite'}>
+      <div className={words}>
+        <div key={product.id} aria-live={isPlaying ? 'off' : 'polite'} className={changedItself ? 'settle' : ''}>
           <h2 className="display animate-open" style={{ fontSize: nameSize(product.name) }}>
             {product.name.split(' ').map((word, i) => <span key={i} className="block">{word}</span>)}
           </h2>
@@ -97,14 +119,9 @@ const Stage = ({ products }) => {
           </p>
           <div className="mt-5 flex animate-rise flex-wrap items-center gap-2 [animation-delay:140ms] sm:mt-7">
             <Button onClick={handleAdd} disabled={product.stock === 0}>
-              {product.stock === 0 ? 'Sold out' : <>Add for <Price product={{ price: product.price }} /></>}
+              {product.stock === 0 ? 'Sold out' : <AddLabel isAdded={isAdded}>Add for <Price product={{ price: product.price }} /></AddLabel>}
             </Button>
-            <Button
-              to={`/product/${product.slug}`}
-              state={{ product }}
-              variant="quiet"
-              onPointerEnter={() => prefetchProduct(product.slug)}
-            >
+            <Button to={`/product/${product.slug}`} state={{ product }} variant="quiet">
               Take a look <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
             </Button>
           </div>
@@ -141,5 +158,17 @@ const Stage = ({ products }) => {
     </section>
   );
 };
+
+// The same size as the real thing, so nothing moves when that arrives.
+export const StageSkeleton = () => (
+  <div className={frame}>
+    <div className={`${words} space-y-5`}>
+      <Skeleton className="h-36 max-w-md sm:h-56 sm:max-w-2xl" />
+      <Skeleton className="h-14 max-w-sm" />
+      <Skeleton className="h-12 max-w-xs" />
+      <Skeleton className="h-11 max-w-[16rem]" />
+    </div>
+  </div>
+);
 
 export default Stage;

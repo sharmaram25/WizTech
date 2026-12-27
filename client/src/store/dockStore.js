@@ -5,6 +5,7 @@ import { create } from 'zustand';
 const useDockStore = create((set) => ({
   panel: null,
   offer: null,
+  open: (name) => set({ panel: name }),
   toggle: (name) => set(({ panel }) => ({ panel: panel === name ? null : name })),
   close: () => set({ panel: null }),
   setOffer: (offer) => set({ offer })

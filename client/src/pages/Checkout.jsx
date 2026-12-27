@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Banknote, CreditCard, Smartphone } from 'lucide-react';
 import BagLines from '../components/ui/BagLines';
 import Button from '../components/ui/Button';
@@ -17,6 +17,12 @@ const payments = [
   { id: 'cash on delivery', label: 'Cash', note: 'Pay on delivery', Icon: Banknote }
 ];
 
+// What has been typed so far is kept in this tab until the order is placed, so a wrong turn
+// or a refresh does not mean typing it all again.
+const DRAFT = 'checkout';
+const readDraft = () => JSON.parse(sessionStorage.getItem(DRAFT)) ?? {};
+const keepDraft = (event) => sessionStorage.setItem(DRAFT, JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))));
+
 // Orders are saved and paid for in the next phase. Until then this shows the steps and
 // says clearly that nothing has been bought.
 const Checkout = () => {
@@ -25,6 +31,7 @@ const Checkout = () => {
   const formatPrice = useFormatPrice();
   const [placed, setPlaced] = useState(null);
   const total = sumPrices(lines);
+  const draft = useMemo(readDraft, [user?.id]);
 
   useRoom(placed?.tone);
   useTitle('Checkout');
@@ -34,6 +41,7 @@ const Checkout = () => {
     const form = new FormData(event.currentTarget);
     setPlaced({ name: form.get('name').trim().split(' ')[0], payment: form.get('payment'), total, items: countItems(lines), tone: lines[0].tone });
     clear();
+    sessionStorage.removeItem(DRAFT);
     window.scrollTo(0, 0);
   };
 
@@ -61,20 +69,20 @@ const Checkout = () => {
     <div className="shell py-4">
       <h1 className="display text-[clamp(3rem,11vw,9rem)]">Checkout</h1>
       <div className="mt-10 grid gap-x-16 gap-y-12 lg:grid-cols-[1.2fr_1fr] lg:items-start">
-        <form id="checkout" key={user?.id} onSubmit={handleSubmit} className="order-2 space-y-12 lg:order-1">
+        <form id="checkout" key={user?.id} onSubmit={handleSubmit} onChange={keepDraft} className="order-2 space-y-12 lg:order-1">
           <fieldset className="grid gap-4 sm:grid-cols-2">
             <legend className="title mb-5 text-3xl">Who is it for?</legend>
-            <Field label="Full name" name="name" autoComplete="name" required maxLength={100} defaultValue={user?.name} className="sm:col-span-2" />
-            <Field label="Email" name="email" type="email" autoComplete="email" required defaultValue={user?.email} />
-            <Field label="Mobile" name="phone" required {...mobileNumber} />
+            <Field label="Full name" name="name" autoComplete="name" required maxLength={100} defaultValue={draft.name || user?.name} className="sm:col-span-2" />
+            <Field label="Email" name="email" type="email" autoComplete="email" required defaultValue={draft.email || user?.email} />
+            <Field label="Mobile" name="phone" required defaultValue={draft.phone} {...mobileNumber} />
           </fieldset>
           <fieldset className="grid gap-4 sm:grid-cols-2">
             <legend className="title mb-5 text-3xl">Where should it go?</legend>
-            <Field label="Flat, building and street" name="address" autoComplete="address-line1" required className="sm:col-span-2" />
-            <Field label="Area or landmark (optional)" name="landmark" autoComplete="address-line2" className="sm:col-span-2" />
-            <Field label="Town or city" name="city" autoComplete="address-level2" required />
-            <Field label="PIN code" name="pin" autoComplete="postal-code" inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength={6} title="A 6-digit PIN code" required />
-            <Field label="State" name="state" as="select" autoComplete="address-level1" required defaultValue="" className="sm:col-span-2">
+            <Field label="Flat, building and street" name="address" autoComplete="address-line1" required defaultValue={draft.address} className="sm:col-span-2" />
+            <Field label="Area or landmark (optional)" name="landmark" autoComplete="address-line2" defaultValue={draft.landmark} className="sm:col-span-2" />
+            <Field label="Town or city" name="city" autoComplete="address-level2" required defaultValue={draft.city} />
+            <Field label="PIN code" name="pin" autoComplete="postal-code" inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength={6} title="A 6-digit PIN code" required defaultValue={draft.pin} />
+            <Field label="State" name="state" as="select" autoComplete="address-level1" required defaultValue={draft.state ?? ''} className="sm:col-span-2">
               <option value="" disabled>Choose a state</option>
               {STATES.map((state) => <option key={state}>{state}</option>)}
             </Field>
@@ -84,7 +92,7 @@ const Checkout = () => {
             <div className="grid gap-2 sm:grid-cols-3">
               {payments.map(({ id, label, note, Icon }, i) => (
                 <label key={id} className="flex cursor-pointer items-center gap-4 rounded-tile bg-wash p-5 transition has-[:checked]:bg-ink has-[:checked]:text-room has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink sm:flex-col sm:items-start">
-                  <input type="radio" name="payment" value={id} defaultChecked={i === 0} className="sr-only" />
+                  <input type="radio" name="payment" value={id} defaultChecked={draft.payment ? draft.payment === id : i === 0} className="sr-only" />
                   <Icon className="h-8 w-8 flex-shrink-0" aria-hidden="true" />
                   <span>
                     <span className="title block text-xl">{label}</span>

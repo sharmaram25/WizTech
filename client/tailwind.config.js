@@ -4,6 +4,8 @@ const blend = (amount, into = 'transparent') => `color-mix(in srgb, var(--room-i
 
 /** @type {import('tailwindcss').Config} */
 export default {
+  // Hover styles only where there is a real pointer, so that nothing stays lit after a tap.
+  future: { hoverOnlyWhenSupported: true },
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
@@ -29,13 +31,13 @@ export default {
       keyframes: {
         fade: { from: { opacity: 0 } },
         rise: { from: { opacity: 0, transform: 'translateY(1.25rem)' } },
-        open: { from: { opacity: 0, fontStretch: '75%' } },
+        open: { from: { opacity: 0, transform: 'scaleX(0.8)' } },
         bump: { '40%': { transform: 'scale(1.5)' } }
       },
       animation: {
         fade: 'fade 250ms ease-out both',
         rise: 'rise 450ms cubic-bezier(0.2, 0.9, 0.25, 1) both',
-        open: 'open 650ms cubic-bezier(0.2, 0.9, 0.25, 1) both',
+        open: 'open 500ms cubic-bezier(0.2, 0.9, 0.25, 1) both',
         bump: 'bump 350ms ease-out'
       }
     }

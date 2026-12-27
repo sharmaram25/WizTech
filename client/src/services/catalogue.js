@@ -1,30 +1,5 @@
+import { CARD, FULL, toProduct, toStage } from '../utils/product';
 import { db, run } from './query';
-
-const CARD = 'id, slug, name, description, price, compare_at_price, stock, images, tone, rating, review_count, categories!inner(name, slug)';
-const FULL = `${CARD}, features, specifications, category_id, is_featured, is_active`;
-
-const toProduct = (row) => ({
-  id: row.id,
-  slug: row.slug,
-  name: row.name,
-  description: row.description,
-  category: row.categories.name,
-  categorySlug: row.categories.slug,
-  price: row.price,
-  priceBefore: row.compare_at_price,
-  stock: row.stock,
-  image: row.images[0] ?? null,
-  images: row.images,
-  tone: row.tone,
-  rating: row.rating,
-  reviewCount: row.review_count,
-  // Missing until the full product has loaded.
-  features: row.features,
-  specifications: row.specifications,
-  categoryId: row.category_id,
-  isFeatured: row.is_featured,
-  isActive: row.is_active
-});
 
 const SORTS = {
   featured: [['is_featured', false], ['rating', false], ['review_count', false]],
@@ -60,6 +35,8 @@ export const listCategories = () =>
 
 export const listProducts = async ({ limit = 100, ...filters } = {}) =>
   (await run(listQuery(CARD, undefined, filters).limit(limit))).map(toProduct);
+
+export const listStage = async () => toStage(await listProducts({ featured: true, limit: 20 }));
 
 // The shop: the first `limit` matches, and how many there are in total.
 export const browseProducts = async ({ limit, ...filters }) => {

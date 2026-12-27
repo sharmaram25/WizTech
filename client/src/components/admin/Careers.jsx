@@ -1,6 +1,7 @@
 import toast from 'react-hot-toast';
 import { useLoad } from '../../hooks/useLoad';
 import { deleteApplication, deleteJob, listAllJobs, listApplications, saveJob } from '../../services/content';
+import { confirm } from '../../utils/confirm';
 import { timeAgo } from '../../utils/time';
 import Button from '../ui/Button';
 import Field, { Checkbox } from '../ui/Field';
@@ -53,7 +54,7 @@ const Applications = () => {
   const { data: jobs = [] } = useLoad('admin:jobs', listAllJobs);
 
   const handleDelete = async (application) => {
-    if (!window.confirm(`Delete the application by ${application.name}?`)) return;
+    if (!(await confirm({ title: 'Delete this application?', text: `${application.name} would have to apply again.`, action: 'Delete' }))) return;
     try {
       await deleteApplication(application.id);
       toast.success('Application deleted');

@@ -1,6 +1,6 @@
 export const prefersStill = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const EASE = 'cubic-bezier(0.2, 0.9, 0.25, 1)';
+export const EASE = 'cubic-bezier(0.2, 0.9, 0.25, 1)';
 
 const photoOf = (slug) =>
   [...document.querySelectorAll(`[data-photo="${CSS.escape(slug)}"]`)].find((element) => {
@@ -16,32 +16,52 @@ export const rememberPhoto = (event) => {
   pressed = event.currentTarget.querySelector('[data-photo]');
 };
 
-// Swaps one page for another. When either side is a product page, that product's photo
-// travels between the two.
+// Swaps one page for another. The new one is there, and can be tapped, straight away. When
+// either side is a product page, a copy of that product's photo travels between the two.
 export const changePage = (from, to, render) => {
-  if (!document.startViewTransition || prefersStill()) {
+  if (prefersStill()) {
     render();
     return;
   }
 
   const slug = slugIn(to) ?? slugIn(from);
-  const name = (element) => element && (element.style.viewTransitionName = 'photo');
-  const clear = (element) => element?.style.removeProperty('view-transition-name');
-
   const before = slug && (pressed?.isConnected && pressed.dataset.photo === slug ? pressed : photoOf(slug));
   pressed = null;
-  let after = null;
-  name(before);
+  const start = before?.getBoundingClientRect();
+  const copy = before?.currentSrc ? before.cloneNode() : null;
+  const src = before?.currentSrc;
 
-  const transition = document.startViewTransition(() => {
-    clear(before);
-    render();
-    after = slug && photoOf(slug);
-    name(after);
+  render();
+  document.querySelector('main').animate({ opacity: [0, 1] }, { duration: 200, easing: 'ease-out' });
+
+  const after = copy && photoOf(slug);
+  if (!after) return;
+
+  const end = after.getBoundingClientRect();
+  copy.removeAttribute('data-photo');
+  copy.removeAttribute('srcset');
+  Object.assign(copy, { src, loading: 'eager', decoding: 'sync' });
+  Object.assign(copy.style, {
+    position: 'fixed',
+    left: `${end.left}px`,
+    top: `${end.top}px`,
+    width: `${end.width}px`,
+    height: `${end.height}px`,
+    maxHeight: 'none',
+    borderRadius: '1.75rem',
+    transformOrigin: '0 0',
+    pointerEvents: 'none',
+    zIndex: 30
   });
-  // Rejected when a newer page change takes over, which is fine.
-  transition.ready.catch(() => {});
-  transition.finished.catch(() => {}).then(() => clear(after));
+  document.body.append(copy);
+
+  const timing = { duration: 420, easing: EASE };
+  const offset = `translate(${start.left - end.left}px, ${start.top - end.top}px) scale(${start.width / end.width})`;
+  after.animate({ opacity: [0, 0] }, timing);
+  copy
+    .animate({ transform: [offset, 'none'] }, timing)
+    .finished.catch(() => {})
+    .then(() => copy.remove());
 };
 
 // A copy of the photo shrinks into the bag in the dock.

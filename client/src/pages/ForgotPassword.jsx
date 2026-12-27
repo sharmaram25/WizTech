@@ -1,21 +1,22 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import toast from 'react-hot-toast';
+import { Link, useLocation } from 'react-router-dom';
 import useAuthStore from '../store/authStore';
 import AuthCard from '../components/ui/AuthCard';
 import AuthForm from '../components/ui/AuthForm';
 
 const ForgotPassword = () => {
   const { requestPasswordReset, loading } = useAuthStore();
+  const { state } = useLocation();
   const [sentTo, setSentTo] = useState(null);
 
   const handleSubmit = async ({ email }) => {
     const result = await requestPasswordReset(email);
-    if (result.success) setSentTo(email);
-    else toast.error(result.message);
+    if (!result.success) return result.message;
+    setSentTo(email);
+    return null;
   };
 
-  const footer = <Link to="/login" className="font-semibold underline underline-offset-4">Back to sign in</Link>;
+  const footer = <Link to="/login" state={state} className="font-semibold underline underline-offset-4">Back to sign in</Link>;
 
   // Says "if", so the form does not reveal who has an account.
   return sentTo ? (

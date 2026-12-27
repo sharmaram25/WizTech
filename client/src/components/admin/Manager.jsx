@@ -2,6 +2,7 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { useLoad } from '../../hooks/useLoad';
 import { forget } from '../../utils/cache';
+import { confirm } from '../../utils/confirm';
 import Button from '../ui/Button';
 import Dialog from '../ui/Dialog';
 import { LoadError } from '../ui/Notice';
@@ -12,7 +13,7 @@ import AdminHead from './AdminHead';
 // A list with a form to add, change and delete. Products, stories and jobs all use it.
 //   describe(item) -> { image, title, note, side, warn }
 //   Fields gets { form, setForm, field }, where field('name') wires up an input.
-const Manager = ({ title, hint, noun, cacheKey, load, emptyForm, toForm, save, remove, describe, deleteNote = '', Fields, children }) => {
+const Manager = ({ title, hint, noun, cacheKey, load, emptyForm, toForm, save, remove, describe, deleteNote = 'It cannot be brought back.', Fields, children }) => {
   const { data: items, error, reload } = useLoad(cacheKey, load);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(emptyForm);
@@ -45,7 +46,7 @@ const Manager = ({ title, hint, noun, cacheKey, load, emptyForm, toForm, save, r
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm(`Delete “${describe(item).title}”? ${deleteNote}`)) return;
+    if (!(await confirm({ title: `Delete ${describe(item).title}?`, text: deleteNote, action: 'Delete' }))) return;
     try {
       await remove(item.id);
       toast.success('Deleted');

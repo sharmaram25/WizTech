@@ -40,6 +40,12 @@ const pageFor = (pathname) => {
   return pages[first === 'blog' && second ? '/article' : `/${first}`];
 };
 
-// Resolves when the page behind a path is ready to draw. A failed download is left for the
-// page itself to report.
-export const preloadPage = (pathname) => pageFor(pathname)?.preload().catch(() => {}) ?? Promise.resolve();
+// Resolves when the page behind a path is ready to draw.
+export const preloadPage = (pathname) => pageFor(pathname)?.preload() ?? Promise.resolve();
+
+// Fetches the shopper's pages while nothing else is going on, so that opening one never waits
+// for a download.
+export const preloadAll = () => {
+  if (navigator.connection?.saveData) return;
+  for (const [path, { preload }] of Object.entries(pages)) if (path !== '/admin') preload().catch(() => {});
+};

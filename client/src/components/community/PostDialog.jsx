@@ -5,6 +5,7 @@ import { useLoad } from '../../hooks/useLoad';
 import { deletePost, getPost } from '../../services/community';
 import useAuthStore, { can } from '../../store/authStore';
 import { roomStyle } from '../../utils/colour';
+import { confirm } from '../../utils/confirm';
 import Button from '../ui/Button';
 import Byline from '../ui/Byline';
 import Dialog from '../ui/Dialog';
@@ -34,7 +35,7 @@ const PostDialog = ({ id, known, onClose, onChange }) => {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm('Delete this post and its comments?')) return;
+    if (!(await confirm({ title: 'Delete this post?', text: 'Its comments go too.', action: 'Delete' }))) return;
     try {
       await deletePost(post);
       toast.success('Post deleted');

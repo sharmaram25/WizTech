@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Composer from '../components/community/Composer';
 import PostDialog from '../components/community/PostDialog';
 import Button from '../components/ui/Button';
@@ -9,20 +9,21 @@ import PostCard from '../components/ui/PostCard';
 import { Skeletons } from '../components/ui/Skeleton';
 import { useLoad } from '../hooks/useLoad';
 import { useTitle } from '../hooks/useTitle';
-import { listPosts } from '../services/community';
 import useAuthStore from '../store/authStore';
 import { forget } from '../utils/cache';
-
-const PAGE = 18;
+import { POSTS_AT_A_TIME, postsRequest } from '../utils/requests';
 
 const Community = () => {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
+  const { state } = useLocation();
   const user = useAuthStore((state) => state.user);
-  const [limit, setLimit] = useState(PAGE);
+  const [limit, setLimit] = useState(POSTS_AT_A_TIME);
   const [isWriting, setIsWriting] = useState(false);
-  const { data: posts, error, loading, reload } = useLoad(`posts:latest:${limit}`, () => listPosts(limit));
+  const { data: posts, error, loading, reload } = useLoad(...postsRequest(limit));
   const openId = params.get('post');
+  const cameFromList = useRef(false);
+  if (!openId) cameFromList.current = true;
 
   useTitle('Community');
 
@@ -33,6 +34,9 @@ const Community = () => {
     forget('post:');
     reload();
   };
+
+  // Goes back when the post was opened from here, so that Back is never a step with no effect.
+  const closePost = () => (state?.stay && cameFromList.current ? navigate(-1) : setParams({}, { replace: true }));
 
   return (
     <div className="shell pt-4">
@@ -57,7 +61,7 @@ const Community = () => {
           </div>
           {posts.length === limit && (
             <div className="mt-8 text-center">
-              <Button size="lg" disabled={loading} onClick={() => setLimit(limit + PAGE)}>Show more</Button>
+              <Button size="lg" disabled={loading} onClick={() => setLimit(limit + POSTS_AT_A_TIME)}>Show more</Button>
             </div>
           )}
         </>
@@ -68,7 +72,7 @@ const Community = () => {
           key={openId}
           id={openId}
           known={posts?.find((post) => post.id === openId)}
-          onClose={() => setParams({}, { replace: true })}
+          onClose={closePost}
           onChange={refresh}
         />
       )}

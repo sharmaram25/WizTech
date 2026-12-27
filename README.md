@@ -7,13 +7,15 @@
 Shop, community, journal and back office in one app.<br>
 Built for India. Made for phones first, and just as sharp on a desktop.
 
+**[Visit the live store](https://wiztech.sharmaram2504.workers.dev/)**
+
 ![React](https://img.shields.io/badge/React_18-0b0b0c?style=flat-square&logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-0b0b0c?style=flat-square&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0b0b0c?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-0b0b0c?style=flat-square&logo=supabase&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Postgres-0b0b0c?style=flat-square&logo=postgresql&logoColor=white)
 
-<img src="docs/images/product.jpg" alt="A product page painted in the peach of its photo, with the price in rupees" width="100%">
+<a href="https://wiztech.sharmaram2504.workers.dev/"><img src="docs/images/product.jpg" alt="A product page painted in the peach of its photo, with the price in rupees" width="100%"></a>
 
 </div>
 
@@ -29,11 +31,13 @@ It is a working demo for businesses that want a store of their own. Change the n
 
 **Things move with a reason.** A photo travels from its card to its page. What you add flies into the bag. Filter the shop and the cards slide to their new places. People who ask their device for less motion get none of it.
 
+**It never gets in your way.** Every tab works whatever is open. Removed something by mistake? Undo. Half-written posts and checkout details are never lost to a stray tap.
+
 ## What is inside
 
 | | |
 | --- | --- |
-| **Shop** | 55 products in 10 categories, instant search, filters, sale prices, live stock, reviews |
+| **Shop** | 85 products in 10 categories, instant search, filters, sale prices, live stock, reviews |
 | **Bag and checkout** | A bag that follows you across devices. Indian addresses, PIN codes, GST, and a choice of UPI, card or cash on delivery |
 | **Community** | Photo posts, likes and threaded comments. A post about a product shows up on that product's page |
 | **Journal and careers** | Stories that link to the products in them, and job openings people can apply for |
@@ -108,7 +112,7 @@ The store runs on [Cloudflare Workers](https://developers.cloudflare.com/workers
 
 1. In Cloudflare, open **Workers & Pages**, create an application and import this repository. Name it `wiztech`, or change `name` in `wrangler.jsonc` to match.
 2. Use `npm run build` as the build command and `npx wrangler deploy` as the deploy command.
-3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as **build** variables, with the values in `client/.env`. Then deploy.
+3. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as **build** variables, with the values in `client/.env`. Then deploy. The home page's first products are saved into the page at this point, which is why it opens so quickly.
 4. In Supabase, open **Authentication > URL Configuration**. Set the site URL to the new address, and add the same address with `/**` at the end to the redirect URLs. Sign-up and password reset emails need both.
 
 Every push to `main` then updates the live store.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check } from 'lucide-react';
+import AddLabel from '../components/ui/AddLabel';
 import Button from '../components/ui/Button';
 import Notice, { LoadError } from '../components/ui/Notice';
 import Photo from '../components/ui/Photo';
@@ -12,15 +13,17 @@ import Quantity from '../components/ui/Quantity';
 import Rating from '../components/ui/Rating';
 import Row from '../components/ui/Row';
 import Skeleton from '../components/ui/Skeleton';
+import { useAdd } from '../hooks/useAdd';
 import { useLoad } from '../hooks/useLoad';
 import { useRoom } from '../hooks/useRoom';
 import { useTitle } from '../hooks/useTitle';
-import { getProduct, listProducts } from '../services/catalogue';
+import { listProducts } from '../services/catalogue';
 import { listPostsAbout } from '../services/community';
-import useCartStore, { MAX_PER_ITEM } from '../store/cartStore';
+import { MAX_PER_ITEM } from '../store/cartStore';
 import useDockStore from '../store/dockStore';
-import { flyToBag } from '../utils/motion';
-import { productKey } from '../utils/prefetch';
+import useSeenStore from '../store/seenStore';
+import { prefersStill } from '../utils/motion';
+import { productRequest } from '../utils/requests';
 
 const LOW_STOCK = 15;
 
@@ -33,7 +36,7 @@ const ProductDetail = () => {
   const { slug } = useParams();
   const { state } = useLocation();
   const navigate = useNavigate();
-  const { data, error, reload } = useLoad(productKey(slug), () => getProduct(slug));
+  const { data, error, reload } = useLoad(...productRequest(slug));
   // The card that was tapped already knows most of this, so the page draws at once.
   const product = data ?? (state?.product?.slug === slug ? state.product : undefined);
 
@@ -41,8 +44,11 @@ const ProductDetail = () => {
   const [photo, setPhoto] = useState(0);
   const mainPhoto = useRef(null);
   const buyButton = useRef(null);
-  const add = useCartStore((cart) => cart.add);
+  const [isBuyInView, setIsBuyInView] = useState(true);
+  const [isAdded, addToBag] = useAdd();
   const setOffer = useDockStore((dock) => dock.setOffer);
+  const see = useSeenStore((seen) => seen.see);
+  const canBuy = product?.stock > 0;
 
   const { data: posts = [] } = useLoad(product && `posts:about:${product.id}`, () => listPostsAbout(product.id));
   const { data: related = [] } = useLoad(product && `related:${product.id}`, () =>
@@ -52,18 +58,22 @@ const ProductDetail = () => {
   useRoom(product?.tone);
   useTitle(product?.name);
 
+  useEffect(() => {
+    if (data) see(slug);
+  }, [data, slug, see]);
+
   // Whenever the buy button is out of sight, or behind the dock, the dock offers the product.
   useEffect(() => {
-    if (!product || product.stock === 0) return undefined;
-    const observer = new IntersectionObserver(([entry]) => setOffer(entry.isIntersecting ? null : product), {
+    if (!canBuy) return undefined;
+    const observer = new IntersectionObserver((entries) => setIsBuyInView(entries.at(-1).isIntersecting), {
       rootMargin: '0px 0px -96px 0px'
     });
     observer.observe(buyButton.current);
-    return () => {
-      observer.disconnect();
-      setOffer(null);
-    };
-  }, [product, setOffer]);
+    return () => observer.disconnect();
+  }, [canBuy]);
+
+  useEffect(() => setOffer(canBuy && !isBuyInView ? product : null), [canBuy, isBuyInView, product, setOffer]);
+  useEffect(() => () => setOffer(null), [setOffer]);
 
   if (!product) {
     return (
@@ -73,7 +83,7 @@ const ProductDetail = () => {
         ) : data === null ? (
           <Notice as="h1" title="We do not sell this any more" action="Go to the shop" to="/shop">It may have been renamed or taken off sale.</Notice>
         ) : (
-          <Skeleton className="h-[75vh]" />
+          <Skeleton className="h-screen" />
         )}
       </div>
     );
@@ -83,10 +93,8 @@ const ProductDetail = () => {
   // Pages opened from a link elsewhere have nothing to go back to.
   const canGoBack = window.history.state?.idx > 0;
 
-  const handleAdd = () => {
-    add(product, quantity);
-    flyToBag(mainPhoto.current.querySelector('img'));
-  };
+  const showReviews = () =>
+    document.getElementById('reviews').scrollIntoView({ behavior: prefersStill() ? 'auto' : 'smooth' });
 
   return (
     <>
@@ -120,7 +128,7 @@ const ProductDetail = () => {
             )}
             <Link to={`/shop?category=${product.categorySlug}`} className="flex min-h-[2.75rem] items-center font-semibold underline-offset-4 hover:underline">{product.category}</Link>
             {product.reviewCount > 0 && (
-              <a href="#reviews" className="flex min-h-[2.75rem] items-center"><Rating value={product.rating} count={product.reviewCount} /></a>
+              <button type="button" onClick={showReviews} className="flex min-h-[2.75rem] items-center"><Rating value={product.rating} count={product.reviewCount} /></button>
             )}
           </div>
           <h1 className="display" style={{ fontSize: nameSize(product.name) }}>{product.name}</h1>
@@ -132,7 +140,7 @@ const ProductDetail = () => {
             {product.stock > 0 ? (
               <>
                 <Quantity name={product.name} value={quantity} max={max} onChange={setQuantity} />
-                <Button size="lg" onClick={handleAdd} className="flex-1 sm:flex-none">Add to bag</Button>
+                <Button size="lg" onClick={() => addToBag(product, mainPhoto.current.querySelector('img'), quantity)} className="flex-1 sm:flex-none"><AddLabel isAdded={isAdded}>Add to bag</AddLabel></Button>
               </>
             ) : (
               <p className="title text-2xl">Sold out for now</p>

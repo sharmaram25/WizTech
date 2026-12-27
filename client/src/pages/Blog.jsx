@@ -4,10 +4,10 @@ import Notice, { LoadError } from '../components/ui/Notice';
 import Skeleton from '../components/ui/Skeleton';
 import { useLoad } from '../hooks/useLoad';
 import { useTitle } from '../hooks/useTitle';
-import { listArticles } from '../services/content';
+import { articlesRequest } from '../utils/requests';
 
 const Blog = () => {
-  const { data: articles, error, reload } = useLoad('articles', () => listArticles());
+  const { data: articles, error, reload } = useLoad(...articlesRequest());
   const [category, setCategory] = useState(null);
 
   useTitle('Journal');
@@ -35,7 +35,7 @@ const Blog = () => {
       {error ? (
         <LoadError what="Stories" onRetry={reload} />
       ) : !articles ? (
-        <Skeleton className="h-[60vh]" />
+        <Skeleton className="h-screen" />
       ) : !first ? (
         <Notice title="Nothing published yet">Stories will appear here.</Notice>
       ) : (

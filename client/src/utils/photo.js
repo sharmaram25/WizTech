@@ -3,8 +3,12 @@ const UNSPLASH = /^https:\/\/images\.unsplash\.com\//;
 const resized = (src, width) => {
   const url = new URL(src);
   url.searchParams.set('w', width);
+  url.searchParams.set('q', 60);
   return url.href;
 };
+
+// How wide the big photo on the home page is drawn.
+export const STAGE_SIZES = '(min-width: 1024px) 66vw, 100vw';
 
 const WIDTHS = [240, 480, 800, 1200];
 

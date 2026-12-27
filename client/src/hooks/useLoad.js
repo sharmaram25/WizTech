@@ -14,10 +14,16 @@ export const useLoad = (key, load) => {
 
     let current = true;
     fetchOnce(key, () => loader.current()).then(
-      (data) => current && setState({ key, data, error: null }),
+      (data) =>
+        current &&
+        setState((previous) =>
+          previous.key === key && previous.data === data && !previous.error ? previous : { key, data, error: null }
+        ),
       (error) => {
         console.error(`Could not load ${key}:`, error.message);
-        if (current) setState((previous) => ({ ...previous, key, error }));
+        // An older copy is better than an error.
+        const data = peek(key);
+        if (current) setState({ key, data, error: data === undefined ? error : null });
       }
     );
     return () => {
@@ -30,10 +36,19 @@ export const useLoad = (key, load) => {
     setAttempt((count) => count + 1);
   }, [key]);
 
+  const error = state.key === key ? state.error : null;
+
+  // Tries again by itself when the connection comes back.
+  useEffect(() => {
+    if (!error) return undefined;
+    window.addEventListener('online', reload);
+    return () => window.removeEventListener('online', reload);
+  }, [error, reload]);
+
   const known = key && state.key !== key ? peek(key) : undefined;
   return {
     data: known ?? state.data,
-    error: state.key === key ? state.error : null,
+    error,
     loading: Boolean(key) && state.key !== key && known === undefined,
     reload
   };

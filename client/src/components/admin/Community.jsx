@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { useLoad } from '../../hooks/useLoad';
 import { deletePost, listAllPosts, setPostVisible } from '../../services/community';
 import { forget } from '../../utils/cache';
+import { confirm } from '../../utils/confirm';
 import { timeAgo } from '../../utils/time';
 import Button from '../ui/Button';
 import { LoadError } from '../ui/Notice';
@@ -22,6 +23,10 @@ const Community = () => {
     } catch (actionError) {
       toast.error(actionError.message);
     }
+  };
+
+  const handleDelete = async (post) => {
+    if (await confirm({ title: 'Delete this post?', text: `“${post.title}” and its comments go for good.`, action: 'Delete' })) act(() => deletePost(post), 'Post deleted');
   };
 
   return (
@@ -45,7 +50,7 @@ const Community = () => {
                 <Button variant="quiet" size="sm" aria-label={`${post.isVisible ? 'Hide' : 'Show'} ${post.title}`} onClick={() => act(() => setPostVisible(post.id, !post.isVisible), post.isVisible ? 'Post hidden' : 'Post is back')}>
                   {post.isVisible ? 'Hide' : 'Show'}
                 </Button>
-                <Button variant="danger" size="sm" aria-label={`Delete ${post.title}`} onClick={() => window.confirm(`Delete “${post.title}” and its comments?`) && act(() => deletePost(post), 'Post deleted')}>Delete</Button>
+                <Button variant="danger" size="sm" aria-label={`Delete ${post.title}`} onClick={() => handleDelete(post)}>Delete</Button>
               </div>
             </li>
           ))}
