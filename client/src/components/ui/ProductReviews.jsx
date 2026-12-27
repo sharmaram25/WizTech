@@ -12,6 +12,7 @@ import Byline from './Byline';
 import Field from './Field';
 import { LoadError } from './Notice';
 import Rating from './Rating';
+import { TextSkeleton } from './Skeleton';
 
 const ReviewForm = ({ productId, onSaved }) => {
   const [rating, setRating] = useState(0);
@@ -88,11 +89,13 @@ const ProductReviews = ({ product }) => {
       <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_24rem] lg:items-start">
         {error ? (
           <LoadError what="Reviews" onRetry={reload} />
-        ) : reviews?.length === 0 ? (
+        ) : !reviews ? (
+          <TextSkeleton lines={5} className="h-7" />
+        ) : reviews.length === 0 ? (
           <p className="title text-2xl text-mute sm:text-3xl">No reviews yet. Yours would be the first.</p>
         ) : (
           <ul className="space-y-10">
-            {(reviews ?? []).map((review) => (
+            {reviews.map((review) => (
               <li key={review.id}>
                 <Rating value={review.rating} />
                 {review.comment && <p className="title mt-2 max-w-[30ch] text-2xl leading-[1.15] sm:text-3xl">{review.comment}</p>}

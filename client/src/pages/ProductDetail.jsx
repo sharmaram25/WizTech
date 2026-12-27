@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check } from 'lucide-react';
 import AddLabel from '../components/ui/AddLabel';
 import Button from '../components/ui/Button';
+import DeliveryCheck from '../components/ui/DeliveryCheck';
 import Notice, { LoadError } from '../components/ui/Notice';
 import Photo from '../components/ui/Photo';
 import PostCard from '../components/ui/PostCard';
@@ -12,7 +13,8 @@ import ProductReviews from '../components/ui/ProductReviews';
 import Quantity from '../components/ui/Quantity';
 import Rating from '../components/ui/Rating';
 import Row from '../components/ui/Row';
-import Skeleton from '../components/ui/Skeleton';
+import SaveButton from '../components/ui/SaveButton';
+import { ProductSkeleton } from '../components/ui/Skeleton';
 import { useAdd } from '../hooks/useAdd';
 import { useLoad } from '../hooks/useLoad';
 import { useRoom } from '../hooks/useRoom';
@@ -75,15 +77,14 @@ const ProductDetail = () => {
   useEffect(() => setOffer(canBuy && !isBuyInView ? product : null), [canBuy, isBuyInView, product, setOffer]);
   useEffect(() => () => setOffer(null), [setOffer]);
 
+  if (!product && !error && data === undefined) return <ProductSkeleton />;
   if (!product) {
     return (
       <div className="shell py-6">
         {error ? (
           <LoadError what="This product" onRetry={reload} />
-        ) : data === null ? (
-          <Notice as="h1" title="We do not sell this any more" action="Go to the shop" to="/shop">It may have been renamed or taken off sale.</Notice>
         ) : (
-          <Skeleton className="h-screen" />
+          <Notice as="h1" title="We do not sell this any more" action="Go to the shop" to="/shop">It may have been renamed or taken off sale.</Notice>
         )}
       </div>
     );
@@ -145,7 +146,9 @@ const ProductDetail = () => {
             ) : (
               <p className="title text-2xl">Sold out for now</p>
             )}
+            <SaveButton product={product} className="h-[3.75rem] w-[3.75rem] bg-wash" />
           </div>
+          {product.stock > 0 && <DeliveryCheck className="mt-4" />}
           <p className="mt-4 text-mute">
             {product.stock > 0 && product.stock <= LOW_STOCK && <strong className="font-semibold text-ink">{`${product.stock} left. `}</strong>}
             Free delivery across India, and 10 days to change your mind.

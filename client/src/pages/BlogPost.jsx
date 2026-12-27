@@ -4,7 +4,7 @@ import Notice, { LoadError } from '../components/ui/Notice';
 import Photo from '../components/ui/Photo';
 import ProductCard from '../components/ui/ProductCard';
 import Row from '../components/ui/Row';
-import Skeleton from '../components/ui/Skeleton';
+import { ArticleSkeleton } from '../components/ui/Skeleton';
 import { useLoad } from '../hooks/useLoad';
 import { useTitle } from '../hooks/useTitle';
 import { listProducts } from '../services/catalogue';
@@ -20,15 +20,14 @@ const BlogPost = () => {
 
   useTitle(article?.title);
 
+  if (article === undefined && !error) return <ArticleSkeleton />;
   if (!article) {
     return (
       <div className="shell py-6">
         {error ? (
           <LoadError what="This story" onRetry={reload} />
-        ) : article === null ? (
-          <Notice as="h1" title="This story is not here" action="All stories" to="/blog">It may have been taken down.</Notice>
         ) : (
-          <Skeleton className="h-screen" />
+          <Notice as="h1" title="This story is not here" action="All stories" to="/blog">It may have been taken down.</Notice>
         )}
       </div>
     );

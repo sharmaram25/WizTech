@@ -6,7 +6,7 @@ import PostCard from '../components/ui/PostCard';
 import ProductCard from '../components/ui/ProductCard';
 import QuoteCard from '../components/ui/QuoteCard';
 import Row, { SectionHead } from '../components/ui/Row';
-import Skeleton from '../components/ui/Skeleton';
+import Skeleton, { MosaicSkeleton, RowSkeleton, Skeletons } from '../components/ui/Skeleton';
 import { useLoad } from '../hooks/useLoad';
 import { useTitle } from '../hooks/useTitle';
 import { listCategories, listProducts, listStage, listTopReviews } from '../services/catalogue';
@@ -14,15 +14,23 @@ import { listPostsWithPhotos } from '../services/community';
 import { listArticles } from '../services/content';
 import useSettingsStore from '../store/settingsStore';
 
+// One part of the page. Shows its shape while it loads, and nothing at all if it is empty.
+const Shelf = ({ title, to, link, request, skeleton, children }) => {
+  const { data, error } = useLoad(...request);
+
+  if (error || data?.length === 0) return null;
+  return (
+    <section>
+      <SectionHead title={title} to={to} link={link} />
+      {data ? children(data) : skeleton}
+    </section>
+  );
+};
+
 const Home = () => {
   const { name, tagline } = useSettingsStore((state) => state.settings);
   const featured = useLoad('home:stage', listStage);
   const { data: categories = [] } = useLoad('categories', listCategories);
-  const { data: onSale = [] } = useLoad('home:sale', () => listProducts({ onSale: true, limit: 12 }));
-  const { data: newest = [] } = useLoad('home:newest', () => listProducts({ sort: 'newest', limit: 10 }));
-  const { data: posts = [] } = useLoad('home:posts', () => listPostsWithPhotos(3));
-  const { data: reviews = [] } = useLoad('home:reviews', () => listTopReviews(8));
-  const { data: articles = [] } = useLoad('home:articles', () => listArticles(3));
 
   useTitle();
 
@@ -45,42 +53,60 @@ const Home = () => {
             {categories.length > 0 ? <Doors categories={categories} /> : <Skeleton className="h-[34rem]" />}
           </section>
 
-          {onSale.length > 0 && (
-            <section>
-              <SectionHead title="Less than usual" to="/shop?sale=1" link="Everything on sale" />
+          <Shelf
+            title="Less than usual"
+            to="/shop?sale=1"
+            link="Everything on sale"
+            request={['home:sale', () => listProducts({ onSale: true, limit: 12 })]}
+            skeleton={<RowSkeleton className="aspect-[3/4] w-[68vw] sm:w-[19rem]" />}
+          >
+            {(products) => (
               <Row label="On sale">
-                {onSale.map((product) => (
+                {products.map((product) => (
                   <li key={product.id} className="w-[68vw] flex-shrink-0 snap-start sm:w-[19rem]">
                     <ProductCard product={product} sizes="(min-width: 640px) 19rem, 68vw" />
                   </li>
                 ))}
               </Row>
-            </section>
-          )}
+            )}
+          </Shelf>
 
-          {newest.length > 0 && (
-            <section>
-              <SectionHead title="Just in" to="/shop?sort=newest" link="All new products" />
+          <Shelf
+            title="Just in"
+            to="/shop?sort=newest"
+            link="All new products"
+            request={['home:newest', () => listProducts({ sort: 'newest', limit: 10 })]}
+            skeleton={<MosaicSkeleton />}
+          >
+            {(products) => (
               <div className="mosaic">
-                {newest.map((product, i) => (
+                {products.map((product, i) => (
                   <ProductCard key={product.id} product={product} sizes={i % 5 ? undefined : '(min-width: 900px) 50vw, 100vw'} />
                 ))}
               </div>
-            </section>
-          )}
+            )}
+          </Shelf>
 
-          {posts.length > 0 && (
-            <section>
-              <SectionHead title="Out in the world" to="/social" link="Visit the community" />
+          <Shelf
+            title="Out in the world"
+            to="/social"
+            link="Visit the community"
+            request={['home:posts', () => listPostsWithPhotos(3)]}
+            skeleton={<div className="grid gap-2 md:grid-cols-3"><Skeletons count={3} className="h-[32rem]" /></div>}
+          >
+            {(posts) => (
               <div className="grid items-start gap-2 md:grid-cols-3">
                 {posts.map((post) => <PostCard key={post.id} post={post} />)}
               </div>
-            </section>
-          )}
+            )}
+          </Shelf>
 
-          {reviews.length > 0 && (
-            <section>
-              <SectionHead title="In their words" />
+          <Shelf
+            title="In their words"
+            request={['home:reviews', () => listTopReviews(8)]}
+            skeleton={<RowSkeleton className="h-64 w-[84vw] sm:w-[26rem]" />}
+          >
+            {(reviews) => (
               <Row label="Reviews">
                 {reviews.map((review) => (
                   <li key={review.id} className="w-[84vw] flex-shrink-0 snap-start sm:w-[26rem]">
@@ -88,17 +114,22 @@ const Home = () => {
                   </li>
                 ))}
               </Row>
-            </section>
-          )}
+            )}
+          </Shelf>
 
-          {articles.length > 0 && (
-            <section>
-              <SectionHead title="Worth a read" to="/blog" link="The journal" />
+          <Shelf
+            title="Worth a read"
+            to="/blog"
+            link="The journal"
+            request={['home:articles', () => listArticles(3)]}
+            skeleton={<div className="grid gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3"><Skeletons count={3} className="aspect-[3/2]" /></div>}
+          >
+            {(articles) => (
               <div className="grid gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                 {articles.map((article) => <ArticleCard key={article.id} article={article} />)}
               </div>
-            </section>
-          )}
+            )}
+          </Shelf>
         </div>
       </div>
     </>

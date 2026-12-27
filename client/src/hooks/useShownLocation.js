@@ -45,6 +45,7 @@ export const useShownLocation = () => {
       setShown(location);
       const isSameAddress = shown.search === location.search;
       // A link to the page you are on takes you to its top. Filters and dialogs keep your place.
+      if (location.hash) return;
       if (isSameAddress && arrivedBy === 'REPLACE') {
         window.scrollTo({ top: 0, behavior: prefersStill() ? 'auto' : 'smooth' });
       } else if (arrivedBy === 'POP' || (arrivedBy === 'PUSH' && !location.state?.stay)) {

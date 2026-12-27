@@ -10,6 +10,7 @@ Each phase ends with a working app.
 | 1. Catalogue | Products, categories, reviews and search. Store settings for rebranding. Permissions enforced in the database and the app | Done |
 | 1b. Redesign and content | New design, journal, careers, community, saved bags, admin area with store figures, sample people, prices in rupees. MongoDB and the old server removed | Done |
 | 1c. Feel and speed | 85 products, live on Cloudflare. Every tab works from every open panel, taps are never lost, undo and in-app questions, faster pages | Done |
+| 1d. A real shop | About and Help pages, wishlist, delivery day by PIN code, loading screens in the shape of the page | Done |
 | 2. Checkout | Server-priced orders, stock control, test-mode payments, order history | Next |
 | 3. Admin | Orders, product image upload, sales figures | |
 | 4. Mobile | Installable web app, Android and iOS builds from the same code, offline handling | |

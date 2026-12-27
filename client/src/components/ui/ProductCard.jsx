@@ -5,6 +5,7 @@ import { roomStyle } from '../../utils/colour';
 import { rememberPhoto } from '../../utils/motion';
 import Photo from './Photo';
 import Price from './Price';
+import SaveButton from './SaveButton';
 
 const ProductCard = ({ product, sizes = '(min-width: 900px) 25vw, 50vw', priority, className = '' }) => {
   const [isAdded, addToBag] = useAdd();
@@ -23,6 +24,7 @@ const ProductCard = ({ product, sizes = '(min-width: 900px) 25vw, 50vw', priorit
         priority={priority}
         className="fade-down absolute inset-x-0 top-0 h-[82%] w-full"
       />
+      <SaveButton product={product} className="absolute right-2 top-2 z-10 h-11 w-11 bg-room/70 backdrop-blur-sm" />
       <div className="relative flex items-end gap-2 p-[clamp(0.875rem,7cqi,1.75rem)]">
         <div className="min-w-0 flex-1">
           <h3 className="title text-[clamp(1.05rem,9.5cqi,3.25rem)] leading-none">

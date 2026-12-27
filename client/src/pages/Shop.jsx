@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import Button from '../components/ui/Button';
 import Notice, { LoadError } from '../components/ui/Notice';
 import ProductCard from '../components/ui/ProductCard';
-import { Skeletons } from '../components/ui/Skeleton';
+import { MosaicSkeleton } from '../components/ui/Skeleton';
 import { useLoad } from '../hooks/useLoad';
 import { useRoom } from '../hooks/useRoom';
 import { useTitle } from '../hooks/useTitle';
@@ -145,7 +145,7 @@ const Shop = () => {
         {error && !data ? (
           <LoadError what="Products" onRetry={reload} />
         ) : !data ? (
-          <div className="mosaic"><Skeletons count={10} className="aspect-[3/4] min-h-full" /></div>
+          <MosaicSkeleton />
         ) : products.length === 0 ? (
           <Notice title="Nothing here" action="Show everything" to="/shop">
             {search ? `We could not find “${search}”. Try a shorter word or another category.` : 'No products match these filters yet.'}

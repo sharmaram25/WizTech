@@ -29,6 +29,9 @@ const {
   '/social': Community,
   '/blog': Blog,
   '/article': BlogPost,
+  '/about': About,
+  '/help': Help,
+  '/saved': Saved,
   '/careers': Careers,
   '/declaration': Declaration,
   '/login': Login,
@@ -133,6 +136,9 @@ const App = () => {
                 <Route path="/social" element={<Community />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<BlogPost key={location.pathname} />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/help" element={<Help />} />
+                <Route path="/saved" element={<Saved />} />
                 <Route path="/careers" element={<Careers />} />
                 <Route path="/declaration" element={<Declaration />} />
                 <Route path="/login" element={<Login />} />

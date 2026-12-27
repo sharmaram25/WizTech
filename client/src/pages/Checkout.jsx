@@ -8,8 +8,9 @@ import { useRoom } from '../hooks/useRoom';
 import { useTitle } from '../hooks/useTitle';
 import useAuthStore from '../store/authStore';
 import useCartStore, { countItems, sumPrices } from '../store/cartStore';
+import usePinStore from '../store/pinStore';
 import { useFormatPrice } from '../store/settingsStore';
-import { GST_LABEL, STATES, gstIn, mobileNumber } from '../utils/india';
+import { GST_LABEL, STATES, arrivalAt, arrivalDay, gstIn, mobileNumber, stateOf } from '../utils/india';
 
 const payments = [
   { id: 'UPI', label: 'UPI', note: 'Any UPI app', Icon: Smartphone },
@@ -32,6 +33,16 @@ const Checkout = () => {
   const [placed, setPlaced] = useState(null);
   const total = sumPrices(lines);
   const draft = useMemo(readDraft, [user?.id]);
+  const { pin, setPin } = usePinStore();
+  const arrives = arrivalAt(pin);
+
+  // The PIN code says which state it is, so nobody has to scroll through 36 of them.
+  const handlePin = ({ target }) => {
+    if (!arrivalAt(target.value)) return;
+    setPin(target.value);
+    const state = target.form.elements.state;
+    if (stateOf(target.value)) state.value = stateOf(target.value);
+  };
 
   useRoom(placed?.tone);
   useTitle('Checkout');
@@ -81,8 +92,8 @@ const Checkout = () => {
             <Field label="Flat, building and street" name="address" autoComplete="address-line1" required defaultValue={draft.address} className="sm:col-span-2" />
             <Field label="Area or landmark (optional)" name="landmark" autoComplete="address-line2" defaultValue={draft.landmark} className="sm:col-span-2" />
             <Field label="Town or city" name="city" autoComplete="address-level2" required defaultValue={draft.city} />
-            <Field label="PIN code" name="pin" autoComplete="postal-code" inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength={6} title="A 6-digit PIN code" required defaultValue={draft.pin} />
-            <Field label="State" name="state" as="select" autoComplete="address-level1" required defaultValue={draft.state ?? ''} className="sm:col-span-2">
+            <Field label="PIN code" name="pin" autoComplete="postal-code" inputMode="numeric" pattern="[1-9][0-9]{5}" maxLength={6} title="A 6-digit PIN code" required defaultValue={draft.pin || pin} onChange={handlePin} />
+            <Field label="State" name="state" as="select" autoComplete="address-level1" required defaultValue={draft.state || stateOf(pin) || ''} className="sm:col-span-2">
               <option value="" disabled>Choose a state</option>
               {STATES.map((state) => <option key={state}>{state}</option>)}
             </Field>
@@ -110,6 +121,7 @@ const Checkout = () => {
           <BagLines />
           <dl className="mt-6 space-y-2 border-t border-line pt-5">
             <div className="flex justify-between"><dt>Delivery</dt><dd className="font-semibold">Free</dd></div>
+            {arrives && <div className="flex justify-between gap-4"><dt>Arrives by</dt><dd className="text-right font-semibold">{arrivalDay(arrives)}</dd></div>}
             <div className="title flex justify-between text-3xl"><dt>Total</dt><dd>{formatPrice(total)}</dd></div>
           </dl>
           <p className="mt-2 text-sm text-mute">Includes {formatPrice(gstIn(total))} {GST_LABEL}.</p>

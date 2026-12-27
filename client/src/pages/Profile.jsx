@@ -6,6 +6,7 @@ import Button from '../components/ui/Button';
 import Field from '../components/ui/Field';
 import PostCard from '../components/ui/PostCard';
 import QuoteCard from '../components/ui/QuoteCard';
+import { Skeletons } from '../components/ui/Skeleton';
 import { useLoad } from '../hooks/useLoad';
 import { useTitle } from '../hooks/useTitle';
 import { listReviewsBy } from '../services/catalogue';
@@ -16,8 +17,8 @@ const Profile = () => {
   const { user, updateProfile } = useAuthStore();
   const [form, setForm] = useState({ name: user.name, location: user.location, website: user.website, bio: user.bio });
   const [saving, setSaving] = useState(false);
-  const { data: posts = [] } = useLoad(`posts:by:${user.id}`, () => listPostsBy(user.id));
-  const { data: reviews = [] } = useLoad(`reviews:by:${user.id}`, () => listReviewsBy(user.id));
+  const { data: posts, error: postsError } = useLoad(`posts:by:${user.id}`, () => listPostsBy(user.id));
+  const { data: reviews, error: reviewsError } = useLoad(`reviews:by:${user.id}`, () => listReviewsBy(user.id));
 
   useTitle('Your profile');
 
@@ -53,7 +54,9 @@ const Profile = () => {
 
       <section>
         <h2 className="display mb-8 text-[clamp(2.25rem,6vw,5rem)]">Your posts</h2>
-        {posts.length > 0 ? (
+        {!posts && !postsError ? (
+          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3"><Skeletons count={3} className="h-72" /></div>
+        ) : posts?.length > 0 ? (
           <div className="gap-2 sm:columns-2 xl:columns-3">
             {posts.map((post) => <PostCard key={post.id} post={post} className="mb-2 break-inside-avoid" />)}
           </div>
@@ -64,7 +67,9 @@ const Profile = () => {
 
       <section>
         <h2 className="display mb-8 text-[clamp(2.25rem,6vw,5rem)]">Your reviews</h2>
-        {reviews.length > 0 ? (
+        {!reviews && !reviewsError ? (
+          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3"><Skeletons count={3} className="h-52" /></div>
+        ) : reviews?.length > 0 ? (
           <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {reviews.map((review) => <QuoteCard key={review.id} review={review} />)}
           </div>

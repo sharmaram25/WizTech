@@ -14,7 +14,7 @@ const periods = [
   { days: 90, label: '90 days' }
 ];
 
-const pageNames = { '/': 'Home', '/shop': 'Shop', '/social': 'Community', '/blog': 'Journal', '/careers': 'Careers', '/checkout': 'Checkout', '/login': 'Sign in', '/register': 'Sign up', '/profile': 'Profile', '/declaration': 'About this demo' };
+const pageNames = { '/': 'Home', '/shop': 'Shop', '/social': 'Community', '/blog': 'Journal', '/careers': 'Careers', '/about': 'About', '/help': 'Help', '/saved': 'Saved things', '/checkout': 'Checkout', '/login': 'Sign in', '/register': 'Sign up', '/profile': 'Profile', '/declaration': 'About this demo' };
 
 const number = new Intl.NumberFormat(LOCALE);
 
