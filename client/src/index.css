@@ -109,6 +109,12 @@
     }
   }
 
+  /* The first screen of the home and About pages. It starts behind the header, and the space
+     at the top keeps its words clear of the store's name when the window is short. */
+  .hero {
+    @apply relative -mt-16 flex min-h-[min(100svh,52rem)] flex-col justify-end overflow-clip pt-20 sm:-mt-20 sm:pt-24 lg:min-h-[min(100svh,60rem)];
+  }
+
   .display {
     font-weight: 800;
     font-stretch: 125%;
@@ -167,18 +173,28 @@
     mask-image: linear-gradient(#000 58%, transparent 97%);
   }
 
-  /* The big photo on the home page melts into the room on the side the words are on,
-     and at the top, where the header sits. */
+  /* The big photo behind those words. It is above them on a phone and beside them on a wide
+     screen or a phone on its side. It melts into the room where the words and the header are. */
+  .hero-photo {
+    @apply absolute inset-x-0 top-0 h-[66%];
+  }
+
   .stage-photo {
     mask-image: linear-gradient(transparent, #000 20%, #000 60%, transparent 98%);
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1024px), (min-width: 560px) and (orientation: landscape) {
+    .hero-photo {
+      @apply left-auto h-full w-[66%];
+    }
+
     .stage-photo {
       mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(transparent, #000 24%);
       mask-composite: intersect;
     }
+  }
 
+  @media (min-width: 1024px) {
     /* Category doors: the one you point at opens, the rest make room. */
     .doors > li {
       flex: 1 1 0;

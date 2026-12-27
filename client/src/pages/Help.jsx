@@ -101,7 +101,7 @@ const Help = () => {
 
           <section id="contact" className="rounded-[2rem] bg-wash p-6 sm:p-12">
             <h2 className="display text-[clamp(2.25rem,6vw,5.5rem)]">Still stuck? Talk to Sana</h2>
-            <dl className="mt-8 grid gap-6 text-lg sm:grid-cols-3">
+            <dl className="mt-8 grid gap-6 text-lg lg:grid-cols-3">
               <div><dt className="text-mute">Write</dt><dd className="font-semibold">{contact.email}</dd></div>
               <div><dt className="text-mute">Call</dt><dd className="font-semibold">{contact.phone}</dd></div>
               <div>

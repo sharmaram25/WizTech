@@ -8,7 +8,7 @@ const Byline = ({ name, byTeam, date, small = false }) => {
   const storeName = useStoreName();
 
   return (
-    <div className="flex min-w-0 items-center gap-2.5">
+    <div className="flex items-center gap-2.5">
       <Avatar name={name} className={small ? 'h-8 w-8 text-xs' : undefined} />
       <p className="min-w-0 text-sm leading-tight">
         <span className="font-semibold">{name}</span>

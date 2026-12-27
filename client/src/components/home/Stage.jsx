@@ -15,13 +15,14 @@ import Skeleton from '../ui/Skeleton';
 const SECONDS_EACH = 6;
 const SWIPE = 45;
 
-const frame = 'relative -mt-16 flex min-h-[min(100svh,52rem)] flex-col justify-end sm:-mt-20 lg:min-h-[min(100svh,60rem)]';
 const words = 'shell relative z-10 pb-[calc(var(--dock-space)+0.5rem)]';
 
-// Fits the longest word of a name on one line, on any screen.
+// Fits the longest word of a name on one line, and every line above the buttons, which with
+// the header and the dock take up 28rem.
 const nameSize = (name) => {
-  const longest = Math.max(...name.split(' ').map((word) => word.length));
-  return `min(${118 / longest}vw, max(8.2vw, 3.6rem), 9rem)`;
+  const words = name.split(' ');
+  const longest = Math.max(...words.map((word) => word.length));
+  return `min(${118 / longest}vw, max(8.2vw, 3.6rem), max(3rem, (100svh - 28rem) / ${words.length * 0.92}), 9rem)`;
 };
 
 const Stage = ({ products }) => {
@@ -88,9 +89,9 @@ const Stage = ({ products }) => {
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}
-      className={`${frame} touch-pan-y select-none overflow-clip`}
+      className="hero touch-pan-y select-none"
     >
-      <div ref={photos} className="absolute inset-x-0 top-0 h-[68%] transition-[translate] duration-500 ease-spring lg:left-auto lg:h-full lg:w-[66%]" aria-hidden="true">
+      <div ref={photos} className="hero-photo transition-[translate] duration-500 ease-spring" aria-hidden="true">
         {products.map((item, i) => isNear(i) && (
           <div
             key={item.id}
@@ -161,7 +162,7 @@ const Stage = ({ products }) => {
 
 // The same size as the real thing, so nothing moves when that arrives.
 export const StageSkeleton = () => (
-  <div className={frame}>
+  <div className="hero">
     <div className={`${words} space-y-5`}>
       <Skeleton className="h-36 max-w-md sm:h-56 sm:max-w-2xl" />
       <Skeleton className="h-14 max-w-sm" />

@@ -22,9 +22,9 @@ const PostCard = ({ post, className = '' }) => (
         </Link>
       </h3>
       <p className="mt-2 line-clamp-4">{post.caption}</p>
-      <div className="mt-5 flex items-center justify-between gap-3">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <Byline name={post.author} byTeam={post.byTeam} date={post.createdAt} />
-        <div className="relative z-10 flex flex-shrink-0 items-center gap-1">
+        <div className="relative z-10 -ml-2 flex flex-shrink-0 items-center gap-1">
           <LikeButton post={post} />
           <Link to={`/social?post=${post.id}`} state={{ stay: true }} aria-label={`${post.comments} comments`} className="flex h-11 items-center gap-1.5 rounded-full px-2 font-semibold">
             <MessageCircle className="h-5 w-5" aria-hidden="true" /> {post.comments}

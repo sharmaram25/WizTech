@@ -111,12 +111,12 @@ const About = () => {
   return (
     <>
       <div ref={story}>
-        <section data-tone={hero.tone} className="relative -mt-16 flex min-h-[min(100svh,52rem)] flex-col justify-end overflow-clip sm:-mt-20 lg:min-h-[min(100svh,60rem)]">
-          <div className="absolute inset-x-0 top-0 h-[64%] lg:left-auto lg:h-full lg:w-[66%]" aria-hidden="true">
+        <section data-tone={hero.tone} className="hero">
+          <div className="hero-photo" aria-hidden="true">
             <Photo src={hero.image} sizes={STAGE_SIZES} priority className="stage-photo h-full w-full" />
           </div>
           <div className="shell relative z-10 pb-[calc(var(--dock-space)+1rem)]">
-            <h1 className="display max-w-[9ch] animate-open text-[clamp(3.4rem,10.5vw,10rem)]">We only sell what we can fix</h1>
+            <h1 className="display max-w-[9ch] animate-open text-[min(clamp(3.4rem,10.5vw,10rem),max(3rem,(100svh-28rem)/2.8))]">We only sell what we can fix</h1>
             <p className="mt-6 max-w-[32rem] animate-rise text-lg leading-relaxed sm:text-xl">
               {storeName} is a small shop in Bengaluru for phones, computers, sound, cameras and the smart home. We live with everything first, take it apart, and keep the parts.
             </p>

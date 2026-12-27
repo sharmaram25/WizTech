@@ -27,15 +27,17 @@ const BagLines = () => {
           </Link>
           <div className="min-w-0 flex-1">
             <Link to={`/product/${line.slug}`} className="line-clamp-2 font-semibold leading-tight hover:underline">{line.name}</Link>
-            <p className="mt-0.5 text-sm text-mute">{formatPrice(line.price * line.quantity)}</p>
+            <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-3">
+              <p className="text-sm text-mute">{formatPrice(line.price * line.quantity)}</p>
+              <Quantity
+                name={line.name}
+                value={line.quantity}
+                min={0}
+                max={Math.min(line.stock, MAX_PER_ITEM)}
+                onChange={(quantity) => handleChange(line, quantity, index)}
+              />
+            </div>
           </div>
-          <Quantity
-            name={line.name}
-            value={line.quantity}
-            min={0}
-            max={Math.min(line.stock, MAX_PER_ITEM)}
-            onChange={(quantity) => handleChange(line, quantity, index)}
-          />
         </li>
       ))}
     </ul>

@@ -19,7 +19,7 @@ const help = [
 ];
 
 const FooterLink = ({ to, children }) => (
-  <Link to={to} className="stretch title flex min-h-[2.75rem] items-center text-xl sm:text-2xl">{children}</Link>
+  <Link to={to} className="stretch title flex min-h-[2.75rem] items-center text-[clamp(1.05rem,5.2vw,1.25rem)] sm:text-2xl">{children}</Link>
 );
 
 const Footer = () => {
@@ -29,8 +29,8 @@ const Footer = () => {
   return (
     <footer className="night relative z-10 mt-16 overflow-hidden rounded-t-[2.5rem] pb-[var(--dock-space)] pt-12 sm:mt-24 sm:pt-16">
       <div className="shell">
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4">
-          <div className="col-span-2 grid grid-cols-2 content-start gap-x-8">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-8 lg:grid-cols-4">
+          <div className="col-span-2 grid grid-cols-2 content-start gap-x-4 sm:gap-x-8">
             <FooterLink to="/shop">Everything</FooterLink>
             {categories.map((category) => (
               <FooterLink key={category.id} to={`/shop?category=${category.slug}`}>{category.name}</FooterLink>
@@ -39,13 +39,11 @@ const Footer = () => {
           <div>{store.map(({ to, label }) => <FooterLink key={to} to={to}>{label}</FooterLink>)}</div>
           <div>{help.map(({ to, label }) => <FooterLink key={to} to={to}>{label}</FooterLink>)}</div>
         </nav>
-        <p
-          aria-hidden="true"
-          className="display mt-12 whitespace-nowrap text-accent"
-          style={{ fontSize: `min(${142 / storeName.length}vw, ${2050 / storeName.length}px, 24vw)` }}
-        >
-          {storeName}
-        </p>
+        <div aria-hidden="true" className="mt-12" style={{ containerType: 'inline-size' }}>
+          <p className="display whitespace-nowrap text-accent" style={{ fontSize: `min(${148 / storeName.length}cqi, 26cqi)` }}>
+            {storeName}
+          </p>
+        </div>
         <div className="mt-6 grid gap-x-8 gap-y-4 text-sm text-mute sm:grid-cols-[1fr_2fr]">
           <address className="not-italic">
             {contact.address.map((line) => <span key={line} className="block">{line}</span>)}
