@@ -7,7 +7,7 @@
 Shop, community, journal and back office in one app.<br>
 Built for India. Made for phones first, and just as sharp on a desktop.
 
-**[Visit the live store](https://wiztech.sharmaram2504.workers.dev/)**
+**[Visit the live store](https://wiztech.ram-sharma.workers.dev/)**
 
 ![React](https://img.shields.io/badge/React_18-0b0b0c?style=flat-square&logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-0b0b0c?style=flat-square&logo=vite&logoColor=white)
@@ -15,7 +15,7 @@ Built for India. Made for phones first, and just as sharp on a desktop.
 ![Supabase](https://img.shields.io/badge/Supabase-0b0b0c?style=flat-square&logo=supabase&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Postgres-0b0b0c?style=flat-square&logo=postgresql&logoColor=white)
 
-<a href="https://wiztech.sharmaram2504.workers.dev/"><img src="docs/images/product.jpg" alt="A product page painted in the peach of its photo, with the price in rupees" width="100%"></a>
+<a href="https://wiztech.ram-sharma.workers.dev/"><img src="docs/images/product.jpg" alt="A product page painted in the peach of its photo, with the price in rupees" width="100%"></a>
 
 </div>
 
