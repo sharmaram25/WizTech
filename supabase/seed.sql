@@ -62,6 +62,15 @@ update public.categories set
     end
 where image_url is null;
 
+insert into public.categories (name, slug, sort_order, image_url, tone) values
+  ('Kitchen', 'kitchen', 11, 'https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?w=900&q=75&auto=format&fit=crop', '#ee6b38'),
+  ('Furniture', 'furniture', 12, 'https://images.unsplash.com/photo-1567016432779-094069958ea5?w=900&q=75&auto=format&fit=crop', '#9c3518'),
+  ('Travel', 'travel', 13, 'https://images.unsplash.com/photo-1537905569824-f89f14cceb68?w=900&q=75&auto=format&fit=crop', '#10283d'),
+  ('Rides', 'rides', 14, 'https://images.unsplash.com/photo-1531565637446-32307b194362?w=900&q=75&auto=format&fit=crop', '#35444c'),
+  ('Music', 'music', 15, 'https://images.unsplash.com/photo-1558098329-a11cff621064?w=900&q=75&auto=format&fit=crop', '#7780b0'),
+  ('Fitness', 'fitness', 16, 'https://images.unsplash.com/photo-1591291621164-2c6367723315?w=900&q=75&auto=format&fit=crop', '#d8125e')
+on conflict do nothing;
+
 insert into public.products (
   slug, category_id, name, description, price, compare_at_price, stock, is_featured, images, features, specifications
 ) values
@@ -593,6 +602,204 @@ insert into public.products (
    '{"Licence":"Two devices","Delivery":"Download","Requires":"4 GB memory, 2 GB storage"}', now() - interval '30 minutes')
 on conflict (slug) do nothing;
 
+-- Things without a plug, for the shops that do not sell electronics.
+insert into public.products (
+  slug, category_id, name, description, price, compare_at_price, stock, is_featured, tone, images, features, specifications, created_at
+) values
+  ('wizsofa', (select id from public.categories where slug = 'furniture'), 'WizSofa',
+   'Three seats, deep cushions and a colour that cheers up a rented flat. Every cover unzips and goes in the wash.',
+   64990.00, 72990.00, 9, true, '#9c3518',
+   array['https://images.unsplash.com/photo-1567016432779-094069958ea5?w=900&q=75&auto=format&fit=crop'],
+   array['Washable covers', 'Fits through a 75 cm door', 'Ten-year frame'],
+   '{"Seats":"3","Width":"208 cm","Frame":"Solid sheesham","Fabric":"Cotton blend"}', now() - interval '1 seconds'),
+  ('wizbrew-espresso', (select id from public.categories where slug = 'kitchen'), 'WizBrew Espresso',
+   'Grinds, presses and pours a proper espresso in under a minute. The steam wand is ready when you are.',
+   34990.00, 39990.00, 14, true, '#1b1918',
+   array['https://images.unsplash.com/photo-1608354580875-30bd4168b351?w=900&q=75&auto=format&fit=crop'],
+   array['Built-in grinder', 'Ready in 40 seconds', 'Every seal can be replaced'],
+   '{"Pressure":"15 bar","Water":"2 litres","Beans":"250 g","Width":"31 cm"}', now() - interval '2 seconds'),
+  ('wizstrum', (select id from public.categories where slug = 'music'), 'WizStrum',
+   'A full-size acoustic guitar in warm yellow. Low strings, so the first month hurts less.',
+   12990.00, null, 26, true, '#7780b0',
+   array['https://images.unsplash.com/photo-1558098329-a11cff621064?w=900&q=75&auto=format&fit=crop'],
+   array['Easy on new fingers', 'Solid spruce top', 'Bag and tuner included'],
+   '{"Size":"Full size","Top":"Solid spruce","Strings":"6, steel","Weight":"2 kg"}', now() - interval '3 seconds'),
+  ('wiztent', (select id from public.categories where slug = 'travel'), 'WizTent',
+   'Two people, one lantern, no instructions. Up in four minutes, even with cold hands.',
+   12990.00, 14990.00, 21, true, '#10283d',
+   array['https://images.unsplash.com/photo-1537905569824-f89f14cceb68?w=900&q=75&auto=format&fit=crop'],
+   array['Up in four minutes', 'Holds off heavy rain', 'Packs to 40 cm'],
+   '{"Sleeps":"2","Weight":"2.1 kg","Water resistance":"3000 mm","Packed":"40 x 15 cm"}', now() - interval '4 seconds'),
+  ('wizride-colour', (select id from public.categories where slug = 'rides'), 'WizRide Colour',
+   'One gear, two orange wheels and no excuses. The happiest way to fetch the milk.',
+   18990.00, null, 17, true, '#b3b6dc',
+   array['https://images.unsplash.com/photo-1507035895480-2b3156c31fc8?w=900&q=75&auto=format&fit=crop'],
+   array['One gear, little to go wrong', 'Steel frame, any size', 'Built and checked before it leaves'],
+   '{"Gears":"1","Frame":"Steel","Wheels":"700C","Weight":"11 kg"}', now() - interval '5 seconds'),
+  ('wizboard', (select id from public.categories where slug = 'rides'), 'WizBoard',
+   'A small, tough board for short trips and long evenings. It fits under an arm or a desk.',
+   3499.00, 3999.00, 58, true, '#35444c',
+   array['https://images.unsplash.com/photo-1531565637446-32307b194362?w=900&q=75&auto=format&fit=crop'],
+   array['Soft wheels for rough roads', 'Holds up to 100 kg', 'Grip you can feel'],
+   '{"Length":"56 cm","Wheels":"59 mm, soft","Load":"100 kg","Weight":"1.8 kg"}', now() - interval '6 seconds'),
+  ('wizfridge-retro', (select id from public.categories where slug = 'kitchen'), 'WizFridge Retro',
+   'Rounded corners outside, a very modern compressor inside. Keeps its cool through a power cut.',
+   42990.00, null, 7, false, '#3f9c86',
+   array['https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=900&q=75&auto=format&fit=crop'],
+   array['Cold for 9 hours without power', 'Runs quietly', 'Door opens left or right'],
+   '{"Capacity":"244 litres","Energy rating":"4 star","Height":"150 cm"}', now() - interval '7 seconds'),
+  ('wizfit-set', (select id from public.categories where slug = 'fitness'), 'WizFit Set',
+   'A mat, a block, a strap and two small weights. Everything for a first month, in one box.',
+   2999.00, 3499.00, 64, true, '#d8125e',
+   array['https://images.unsplash.com/photo-1591291621164-2c6367723315?w=900&q=75&auto=format&fit=crop'],
+   array['Four things in one box', 'Weights with soft grip', 'A plan for 30 days'],
+   '{"Mat":"6 mm","Weights":"2 x 1.5 kg","Block":"Firm foam"}', now() - interval '8 seconds'),
+  ('wizseat-lounge', (select id from public.categories where slug = 'furniture'), 'WizSeat Lounge',
+   'A reading chair with proper arms and a footstool. You will miss your stop, and you are at home.',
+   28990.00, 32990.00, 12, false, '#eeb04f',
+   array['https://images.unsplash.com/photo-1550226891-ef816aed4a98?w=900&q=75&auto=format&fit=crop'],
+   array['Footstool included', 'Stain-resistant velvet', 'Legs screw on by hand'],
+   '{"Width":"78 cm","Seat":"44 cm high","Fabric":"Velvet","Load":"140 kg"}', now() - interval '9 seconds'),
+  ('wizviolin', (select id from public.categories where slug = 'music'), 'WizViolin',
+   'Carved, varnished and set up by hand, so it plays in tune on day one. The neighbours will thank us.',
+   15990.00, null, 11, false, '#bdbebd',
+   array['https://images.unsplash.com/photo-1612225330812-01a9c6b355ec?w=900&q=75&auto=format&fit=crop'],
+   array['Set up and ready to play', 'Bow, case and rosin included', 'Sizes for children too'],
+   '{"Size":"4/4, 3/4 or 1/2","Top":"Spruce","Back":"Maple"}', now() - interval '10 seconds'),
+  ('wizpot', (select id from public.categories where slug = 'kitchen'), 'WizPot',
+   'One heavy pot for dal, biryani and very good bread. It goes on the flame, then on the dining table.',
+   5499.00, null, 43, true, '#ee6b38',
+   array['https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?w=900&q=75&auto=format&fit=crop'],
+   array['Works on gas and induction', 'Oven safe to 250 °C', 'Enamel that does not stain'],
+   '{"Capacity":"4.7 litres","Material":"Cast iron","Weight":"4.9 kg"}', now() - interval '11 seconds'),
+  ('wizride-trail', (select id from public.categories where slug = 'rides'), 'WizRide Trail',
+   'Fat tyres, low gears and places to strap everything you own. It does not mind if the road stops.',
+   58990.00, 64990.00, 8, false, '#5b4434',
+   array['https://images.unsplash.com/photo-1511994298241-608e28f14fde?w=900&q=75&auto=format&fit=crop'],
+   array['12 gears for long climbs', 'Mounts for bags and bottles', 'Disc brakes'],
+   '{"Gears":"12","Frame":"Aluminium","Wheels":"29 inch","Weight":"13.4 kg"}', now() - interval '12 seconds'),
+  ('wizpack-canvas', (select id from public.categories where slug = 'travel'), 'WizPack Canvas',
+   'Waxed canvas and leather straps. Rain runs off it, and every trip leaves a mark worth keeping.',
+   5999.00, null, 38, false, '#adaca6',
+   array['https://images.unsplash.com/photo-1577733966973-d680bffd2e80?w=900&q=75&auto=format&fit=crop'],
+   array['Sheds rain', 'Padded laptop sleeve', 'Straps can be replaced'],
+   '{"Capacity":"22 litres","Material":"Waxed canvas, leather","Weight":"1.3 kg"}', now() - interval '13 seconds'),
+  ('wizstrum-electric', (select id from public.categories where slug = 'music'), 'WizStrum Electric',
+   'Deep blue-green, two warm pickups and a neck that fits most hands. Quiet unplugged, not at all quiet otherwise.',
+   32990.00, null, 13, false, '#041d1f',
+   array['https://images.unsplash.com/photo-1516924962500-2b4b3b99ea02?w=900&q=75&auto=format&fit=crop'],
+   array['Two humbucking pickups', 'Holds its tuning', 'Hard case included'],
+   '{"Body":"Mahogany, maple top","Pickups":"2","Weight":"3.9 kg"}', now() - interval '14 seconds'),
+  ('wizseat-shell', (select id from public.categories where slug = 'furniture'), 'WizSeat Shell',
+   'A light chair for a kitchen, a café or a second desk. Wipes clean and moves easily.',
+   6499.00, null, 52, false, '#85a8ac',
+   array['https://images.unsplash.com/photo-1592078615290-033ee584e267?w=900&q=75&auto=format&fit=crop'],
+   array['Wipes clean', 'Padded seat', 'Beech legs'],
+   '{"Seat":"46 cm high","Legs":"Beech","Load":"120 kg","Weight":"4.6 kg"}', now() - interval '15 seconds'),
+  ('wizkettle', (select id from public.categories where slug = 'kitchen'), 'WizKettle',
+   'A steel stove kettle that has not needed improving in eighty years. So we did not.',
+   1999.00, null, 71, false, '#472f2c',
+   array['https://images.unsplash.com/photo-1594213114663-d94db9b17125?w=900&q=75&auto=format&fit=crop'],
+   array['No plug, no parts to fail', 'Handle stays cool', 'Holds chai for eight'],
+   '{"Capacity":"2.5 litres","Material":"Stainless steel","Works":"Gas and induction"}', now() - interval '16 seconds'),
+  ('wizroll', (select id from public.categories where slug = 'travel'), 'WizRoll',
+   'A cabin case with wheels that turn without a sound. If one breaks, you can swap it in a minute.',
+   8990.00, 10990.00, 29, false, '#2b342e',
+   array['https://images.unsplash.com/photo-1581553680321-4fffae59fccd?w=900&q=75&auto=format&fit=crop'],
+   array['Wheels you can replace', 'Fits Indian cabin limits', 'Built-in lock'],
+   '{"Capacity":"38 litres","Size":"55 x 35 x 23 cm","Weight":"2.9 kg"}', now() - interval '17 seconds'),
+  ('wizpiano-88', (select id from public.categories where slug = 'music'), 'WizPiano 88',
+   'Eighty-eight weighted keys and a headphone socket. Practise at midnight without a letter under the door.',
+   49990.00, 54990.00, 6, false, '#161310',
+   array['https://images.unsplash.com/photo-1546058256-47154de4046c?w=900&q=75&auto=format&fit=crop'],
+   array['Weighted keys', 'Two headphone sockets', 'Lessons in the app'],
+   '{"Keys":"88, weighted","Sounds":"24","Width":"136 cm","Weight":"37 kg"}', now() - interval '18 seconds'),
+  ('wizride-city', (select id from public.categories where slug = 'rides'), 'WizRide City',
+   'An upright, easy ride with a leather saddle that gets better every year. For work, for markets, for no reason.',
+   24990.00, null, 15, false, '#d7d8d8',
+   array['https://images.unsplash.com/photo-1571068316344-75bc76f77890?w=900&q=75&auto=format&fit=crop'],
+   array['Eight gears', 'Leather saddle and grips', 'Mudguards in the box'],
+   '{"Gears":"8","Frame":"Aluminium","Wheels":"700C","Weight":"12 kg"}', now() - interval '19 seconds'),
+  ('wizwardrobe', (select id from public.categories where slug = 'furniture'), 'WizWardrobe',
+   'Two doors, two deep drawers and a rail that does not sag. Our carpenter puts it together in your room.',
+   38990.00, null, 5, false, '#a9683a',
+   array['https://images.unsplash.com/photo-1558997519-83ea9252edf8?w=900&q=75&auto=format&fit=crop'],
+   array['Put together for you', 'Soft-close doors', 'Solid wood front'],
+   '{"Height":"205 cm","Width":"110 cm","Wood":"Mango","Inside":"Rail, 3 shelves, 2 drawers"}', now() - interval '20 seconds'),
+  ('wizflask', (select id from public.categories where slug = 'travel'), 'WizFlask',
+   'Cold for a day, hot for half of one. No logo, no straw, no leaks.',
+   1299.00, null, 140, false, '#5f8d6e',
+   array['https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=900&q=75&auto=format&fit=crop'],
+   array['Cold for 24 hours', 'Never leaks', 'Dishwasher safe'],
+   '{"Capacity":"750 ml","Material":"Steel, double wall","Weight":"340 g"}', now() - interval '21 seconds'),
+  ('wizlift', (select id from public.categories where slug = 'fitness'), 'WizLift',
+   'A pair of six-sided weights that stay where you put them. Rubber ends, so the floor survives.',
+   4999.00, null, 34, false, '#e9e9e9',
+   array['https://images.unsplash.com/photo-1638536532686-d610adfc8e5c?w=900&q=75&auto=format&fit=crop'],
+   array['Do not roll away', 'Kind to floors', 'Sold in pairs'],
+   '{"Weight":"2 x 5 kg","Handle":"Steel, 28 mm","Ends":"Rubber"}', now() - interval '22 seconds'),
+  ('wizdrum-kit', (select id from public.categories where slug = 'music'), 'WizDrum Kit',
+   'Five deep red drums, three cymbals and a stool. Quiet pads are in the box, for the sake of peace.',
+   54990.00, null, 4, false, '#4a1220',
+   array['https://images.unsplash.com/photo-1461784121038-f088ca1e7714?w=900&q=75&auto=format&fit=crop'],
+   array['Quiet pads included', 'Cymbals and stool included', 'Birch shells'],
+   '{"Drums":"5","Cymbals":"3","Shells":"Birch"}', now() - interval '23 seconds'),
+  ('wizblend', (select id from public.categories where slug = 'kitchen'), 'WizBlend',
+   'Mango to milkshake in nine seconds. A glass jar, a serious motor and one big switch.',
+   4999.00, 5999.00, 49, false, '#f0962e',
+   array['https://images.unsplash.com/photo-1585515320310-259814833e62?w=900&q=75&auto=format&fit=crop'],
+   array['Glass jar, not plastic', 'Blades you can sharpen', 'Quiet enough for 6 am'],
+   '{"Motor":"750 W","Jar":"1.5 litres, glass","Cable":"1.2 m"}', now() - interval '24 seconds'),
+  ('wizseat-stool', (select id from public.categories where slug = 'furniture'), 'WizSeat Stool',
+   'A tall stool made by hand in Srinagar. Slot in the seat, so you can carry it with one hand.',
+   3999.00, null, 47, false, '#a5c9d9',
+   array['https://images.unsplash.com/photo-1503602642458-232111445657?w=900&q=75&auto=format&fit=crop'],
+   array['Made by hand', 'Carries with one hand', 'Takes 150 kg'],
+   '{"Height":"65 cm","Wood":"Ash","Weight":"3.2 kg"}', now() - interval '25 seconds'),
+  ('wizshades', (select id from public.categories where slug = 'travel'), 'WizShades',
+   'Thin gold frames, dark green lenses. Full sun protection, and they suit nearly every face.',
+   2499.00, null, 83, false, '#f7f5f3',
+   array['https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=900&q=75&auto=format&fit=crop'],
+   array['Blocks all UV', 'Spring hinges', 'Case included'],
+   '{"Lens":"Polarised","Frame":"Steel","Weight":"22 g"}', now() - interval '26 seconds'),
+  ('wizmat', (select id from public.categories where slug = 'fitness'), 'WizMat',
+   'Natural rubber that grips when you sweat. Rolls flat the first time and every time.',
+   1799.00, null, 96, false, '#3b938c',
+   array['https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=900&q=75&auto=format&fit=crop'],
+   array['Grips when wet', 'Rolls out flat', 'Strap included'],
+   '{"Size":"183 x 61 cm","Thickness":"5 mm","Material":"Natural rubber"}', now() - interval '27 seconds'),
+  ('wizride-carbon', (select id from public.categories where slug = 'rides'), 'WizRide Carbon',
+   'Seven kilos of black carbon that goes where you look. For people who own the tight shorts already.',
+   149990.00, 169990.00, 3, false, '#303030',
+   array['https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?w=900&q=75&auto=format&fit=crop'],
+   array['Weighs 7.2 kg', 'Electronic gears', 'Fitted to you in the shop'],
+   '{"Gears":"24, electronic","Frame":"Carbon","Weight":"7.2 kg"}', now() - interval '28 seconds'),
+  ('wizcups', (select id from public.categories where slug = 'kitchen'), 'WizCups',
+   'Six small cups, thrown and glazed by hand. No two match, which is the point.',
+   1899.00, null, 88, false, '#c7c5bc',
+   array['https://images.unsplash.com/photo-1610701596007-11502861dcfa?w=900&q=75&auto=format&fit=crop'],
+   array['Set of six', 'Thrown by hand', 'Microwave safe'],
+   '{"Capacity":"180 ml each","Material":"Stoneware","Set":"6"}', now() - interval '29 seconds'),
+  ('wizclock', (select id from public.categories where slug = 'furniture'), 'WizClock',
+   'Big numbers and no tick. You can read it across a classroom and forget it in a bedroom.',
+   1499.00, null, 77, false, '#eae9ef',
+   array['https://images.unsplash.com/photo-1563861826100-9cb868fdbe1c?w=900&q=75&auto=format&fit=crop'],
+   array['Silent', 'Readable at 15 metres', 'One battery a year'],
+   '{"Diameter":"30 cm","Glass":"Mineral","Battery":"1 x AA"}', now() - interval '30 seconds'),
+  ('wizfold', (select id from public.categories where slug = 'travel'), 'WizFold',
+   'Six cards, some cash and nothing else. The leather darkens with you.',
+   1999.00, null, 102, false, '#434d4e',
+   array['https://images.unsplash.com/photo-1627123424574-724758594e93?w=900&q=75&auto=format&fit=crop'],
+   array['Thin when full', 'Full-grain leather', 'Stitched by hand'],
+   '{"Holds":"6 cards and notes","Material":"Full-grain leather","Weight":"48 g"}', now() - interval '31 seconds'),
+  ('wizpull-bands', (select id from public.categories where slug = 'fitness'), 'WizPull Bands',
+   'A gym that weighs less than a banana. Three strengths, two handles and a hook for the door.',
+   899.00, 1199.00, 130, false, '#7b645b',
+   array['https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?w=900&q=75&auto=format&fit=crop'],
+   array['Three strengths', 'Door hook included', 'Fits in a pocket'],
+   '{"Strengths":"5, 10 and 15 kg","Length":"1.2 m","Weight":"110 g"}', now() - interval '32 seconds')
+on conflict (slug) do nothing;
+
 -- The first fifteen have been on sale for a while.
 update public.products set created_at = now() - interval '200 days'
 where slug in ('wizphone-pro-x', 'wizphone-lite', 'wizbook-air-14', 'wizpad-ultra', 'wiztv-ultra-65', 'wiztv-43', 'wizwatch-elite', 'wizwatch-lite', 'wizsound-studio', 'wizbuds-pro', 'wizsound-wired', 'wizhome-smart-lock', 'wizkeys-wireless', 'wizmouse', 'wizos-desktop')
@@ -799,6 +1006,58 @@ where id = '00000000-0000-4000-8000-000000000114' and bio = '';
 update public.profiles set role = 'user', location = 'New Delhi, Delhi', bio = 'Travel filmmaker with two drones and one pair of shoes.', created_at = now() - interval '52 days'
 where id = '00000000-0000-4000-8000-000000000115' and bio = '';
 
+-- Eight customers who run something of their own.
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change, email_change_token_new
+) values
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000116', 'authenticated', 'authenticated', 'meera@wiztech.example', '', now() - interval '46 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Meera Patel"}', now() - interval '46 days', now() - interval '46 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000117', 'authenticated', 'authenticated', 'siddharth@wiztech.example', '', now() - interval '43 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Siddharth Rao"}', now() - interval '43 days', now() - interval '43 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000118', 'authenticated', 'authenticated', 'harpreet@wiztech.example', '', now() - interval '39 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Harpreet Gill"}', now() - interval '39 days', now() - interval '39 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000119', 'authenticated', 'authenticated', 'rhea@wiztech.example', '', now() - interval '35 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Rhea Fernandes"}', now() - interval '35 days', now() - interval '35 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000120', 'authenticated', 'authenticated', 'imran@wiztech.example', '', now() - interval '31 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Imran Wani"}', now() - interval '31 days', now() - interval '31 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000121', 'authenticated', 'authenticated', 'divya@wiztech.example', '', now() - interval '28 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Divya Menon"}', now() - interval '28 days', now() - interval '28 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000122', 'authenticated', 'authenticated', 'tenzin@wiztech.example', '', now() - interval '24 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Tenzin Dolma"}', now() - interval '24 days', now() - interval '24 days', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000123', 'authenticated', 'authenticated', 'zara@wiztech.example', '', now() - interval '20 days',
+   '{"provider": "email", "providers": ["email"]}', '{"name":"Zara Merchant"}', now() - interval '20 days', now() - interval '20 days', '', '', '', '')
+on conflict do nothing;
+
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at) values
+  ('00000000-0000-4000-8000-000000000116', '00000000-0000-4000-8000-000000000116', '{"sub":"00000000-0000-4000-8000-000000000116","email":"meera@wiztech.example","email_verified":true}', 'email', now() - interval '46 days', now() - interval '46 days', now() - interval '46 days'),
+  ('00000000-0000-4000-8000-000000000117', '00000000-0000-4000-8000-000000000117', '{"sub":"00000000-0000-4000-8000-000000000117","email":"siddharth@wiztech.example","email_verified":true}', 'email', now() - interval '43 days', now() - interval '43 days', now() - interval '43 days'),
+  ('00000000-0000-4000-8000-000000000118', '00000000-0000-4000-8000-000000000118', '{"sub":"00000000-0000-4000-8000-000000000118","email":"harpreet@wiztech.example","email_verified":true}', 'email', now() - interval '39 days', now() - interval '39 days', now() - interval '39 days'),
+  ('00000000-0000-4000-8000-000000000119', '00000000-0000-4000-8000-000000000119', '{"sub":"00000000-0000-4000-8000-000000000119","email":"rhea@wiztech.example","email_verified":true}', 'email', now() - interval '35 days', now() - interval '35 days', now() - interval '35 days'),
+  ('00000000-0000-4000-8000-000000000120', '00000000-0000-4000-8000-000000000120', '{"sub":"00000000-0000-4000-8000-000000000120","email":"imran@wiztech.example","email_verified":true}', 'email', now() - interval '31 days', now() - interval '31 days', now() - interval '31 days'),
+  ('00000000-0000-4000-8000-000000000121', '00000000-0000-4000-8000-000000000121', '{"sub":"00000000-0000-4000-8000-000000000121","email":"divya@wiztech.example","email_verified":true}', 'email', now() - interval '28 days', now() - interval '28 days', now() - interval '28 days'),
+  ('00000000-0000-4000-8000-000000000122', '00000000-0000-4000-8000-000000000122', '{"sub":"00000000-0000-4000-8000-000000000122","email":"tenzin@wiztech.example","email_verified":true}', 'email', now() - interval '24 days', now() - interval '24 days', now() - interval '24 days'),
+  ('00000000-0000-4000-8000-000000000123', '00000000-0000-4000-8000-000000000123', '{"sub":"00000000-0000-4000-8000-000000000123","email":"zara@wiztech.example","email_verified":true}', 'email', now() - interval '20 days', now() - interval '20 days', now() - interval '20 days')
+on conflict do nothing;
+
+update public.profiles set role = 'user', location = 'Ahmedabad, Gujarat', bio = 'I run a café with nine tables. The chai is better than the wifi.', created_at = now() - interval '46 days'
+where id = '00000000-0000-4000-8000-000000000116' and bio = '';
+update public.profiles set role = 'user', location = 'Mysuru, Karnataka', bio = 'Retired bank manager. Learning the guitar at sixty-three.', created_at = now() - interval '43 days'
+where id = '00000000-0000-4000-8000-000000000117' and bio = '';
+update public.profiles set role = 'user', location = 'Chandigarh', bio = 'I own a cycle repair shop and lead the Sunday ride.', created_at = now() - interval '39 days'
+where id = '00000000-0000-4000-8000-000000000118' and bio = '';
+update public.profiles set role = 'user', location = 'Mangaluru, Karnataka', bio = 'Baker. Awake before the birds, asleep before the news.', created_at = now() - interval '35 days'
+where id = '00000000-0000-4000-8000-000000000119' and bio = '';
+update public.profiles set role = 'user', location = 'Srinagar, Jammu and Kashmir', bio = 'Carpenter, like my father. I make chairs that outlive people.', created_at = now() - interval '31 days'
+where id = '00000000-0000-4000-8000-000000000120' and bio = '';
+update public.profiles set role = 'user', location = 'Thiruvananthapuram, Kerala', bio = 'I teach yoga on a terrace, and on Zoom when it rains.', created_at = now() - interval '28 days'
+where id = '00000000-0000-4000-8000-000000000121' and bio = '';
+update public.profiles set role = 'user', location = 'Leh, Ladakh', bio = 'Trekking guide. My office is 3,500 metres up.', created_at = now() - interval '24 days'
+where id = '00000000-0000-4000-8000-000000000122' and bio = '';
+update public.profiles set role = 'user', location = 'Surat, Gujarat', bio = 'I run a small clothes shop with a very large mirror.', created_at = now() - interval '20 days'
+where id = '00000000-0000-4000-8000-000000000123' and bio = '';
+
 -- Reviews -----------------------------------------------------------------------
 
 -- The first version of these had no accounts behind them.
@@ -988,6 +1247,87 @@ insert into public.reviews (id, product_id, user_id, rating, comment, created_at
    'Opens before I have finished clicking. I have strong opinions about editors and I have run out.', now() - interval '9 days')
 on conflict do nothing;
 
+insert into public.reviews (id, product_id, user_id, rating, comment, created_at) values
+  ('00000000-0000-4000-8000-000000000090', (select id from public.products where slug = 'wizsofa'), '00000000-0000-4000-8000-000000000111', 5,
+   'Two kids, one sofa, remember? This is the sofa. The covers have been washed four times and still look new.', now() - interval '6 days'),
+  ('00000000-0000-4000-8000-000000000091', (select id from public.products where slug = 'wizsofa'), '00000000-0000-4000-8000-000000000123', 5,
+   'It sits by the changing room in my shop. People come for a shirt and stay for an hour.', now() - interval '9 days'),
+  ('00000000-0000-4000-8000-000000000092', (select id from public.products where slug = 'wizbrew-espresso'), '00000000-0000-4000-8000-000000000116', 5,
+   'We make about eighty cups a day on it. I changed a seal myself in five minutes, with a spare Sana posted to me.', now() - interval '14 days'),
+  ('00000000-0000-4000-8000-000000000093', (select id from public.products where slug = 'wizbrew-espresso'), '00000000-0000-4000-8000-000000000106', 4,
+   'Chapter nine was written entirely on this. A little loud when it grinds.', now() - interval '8 days'),
+  ('00000000-0000-4000-8000-000000000094', (select id from public.products where slug = 'wizstrum'), '00000000-0000-4000-8000-000000000117', 5,
+   'My granddaughter chose the colour. After a hundred days I can play three songs, and one of them on purpose.', now() - interval '12 days'),
+  ('00000000-0000-4000-8000-000000000095', (select id from public.products where slug = 'wiztent'), '00000000-0000-4000-8000-000000000122', 5,
+   'I have put up a lot of tents in a lot of wind. This one went up first and came down last.', now() - interval '7 days'),
+  ('00000000-0000-4000-8000-000000000096', (select id from public.products where slug = 'wiztent'), '00000000-0000-4000-8000-000000000115', 4,
+   'Four minutes is honest. I would like one more pocket inside.', now() - interval '10 days'),
+  ('00000000-0000-4000-8000-000000000097', (select id from public.products where slug = 'wizride-colour'), '00000000-0000-4000-8000-000000000118', 5,
+   'We rent six of these. Nothing has gone wrong, which is bad for my repair shop.', now() - interval '15 days'),
+  ('00000000-0000-4000-8000-000000000098', (select id from public.products where slug = 'wizride-colour'), '00000000-0000-4000-8000-000000000108', 5,
+   'Bought it because it looks like one of my drawings. It rides like one too.', now() - interval '5 days'),
+  ('00000000-0000-4000-8000-000000000099', (select id from public.products where slug = 'wizboard'), '00000000-0000-4000-8000-000000000114', 5,
+   'I leave my chair now. My mother has written to say thank you.', now() - interval '4 days'),
+  ('00000000-0000-4000-8000-000000000100', (select id from public.products where slug = 'wizfridge-retro'), '00000000-0000-4000-8000-000000000119', 5,
+   'Nine hours without power last week and the butter did not notice.', now() - interval '11 days'),
+  ('00000000-0000-4000-8000-000000000101', (select id from public.products where slug = 'wizfit-set'), '00000000-0000-4000-8000-000000000121', 5,
+   'I send new students here. It is everything they need and nothing they will hang shirts on.', now() - interval '13 days'),
+  ('00000000-0000-4000-8000-000000000102', (select id from public.products where slug = 'wizfit-set'), '00000000-0000-4000-8000-000000000107', 4,
+   'Fits under a hostel bed. The 30-day plan took me 41 days and that is fine.', now() - interval '7 days'),
+  ('00000000-0000-4000-8000-000000000103', (select id from public.products where slug = 'wizseat-lounge'), '00000000-0000-4000-8000-000000000106', 5,
+   'I sat down to read one page. It is now Thursday.', now() - interval '9 days'),
+  ('00000000-0000-4000-8000-000000000104', (select id from public.products where slug = 'wizviolin'), '00000000-0000-4000-8000-000000000110', 5,
+   'Borrowed it for a session and the player asked where I had found it. In tune out of the case.', now() - interval '6 days'),
+  ('00000000-0000-4000-8000-000000000105', (select id from public.products where slug = 'wizpot'), '00000000-0000-4000-8000-000000000119', 5,
+   'The crust on my sourdough went up a grade. I bake in four of these every morning.', now() - interval '16 days'),
+  ('00000000-0000-4000-8000-000000000106', (select id from public.products where slug = 'wizpot'), '00000000-0000-4000-8000-000000000112', 5,
+   'My grandmother inspected it, lifted it, and nodded. There is no higher review.', now() - interval '10 days'),
+  ('00000000-0000-4000-8000-000000000107', (select id from public.products where slug = 'wizride-trail'), '00000000-0000-4000-8000-000000000118', 5,
+   'Took it up to Kasauli with full bags. The gears are low enough for a man who likes parathas.', now() - interval '8 days'),
+  ('00000000-0000-4000-8000-000000000108', (select id from public.products where slug = 'wizpack-canvas'), '00000000-0000-4000-8000-000000000122', 5,
+   'It has been rained on, sat on and carried by a horse. It looks better than I do.', now() - interval '12 days'),
+  ('00000000-0000-4000-8000-000000000109', (select id from public.products where slug = 'wizstrum-electric'), '00000000-0000-4000-8000-000000000110', 5,
+   'Warm, steady and it stays in tune through a whole set.', now() - interval '9 days'),
+  ('00000000-0000-4000-8000-000000000110', (select id from public.products where slug = 'wizseat-shell'), '00000000-0000-4000-8000-000000000116', 4,
+   'Thirty-six of these in the café. Ten seconds each to clean, and yes, I have timed it.', now() - interval '18 days'),
+  ('00000000-0000-4000-8000-000000000111', (select id from public.products where slug = 'wizkettle'), '00000000-0000-4000-8000-000000000103', 5,
+   'We sell many clever things. This is the one I took home.', now() - interval '11 days'),
+  ('00000000-0000-4000-8000-000000000112', (select id from public.products where slug = 'wizroll'), '00000000-0000-4000-8000-000000000115', 4,
+   'Quiet wheels, which hotel corridors appreciate at 4 am.', now() - interval '6 days'),
+  ('00000000-0000-4000-8000-000000000113', (select id from public.products where slug = 'wizpiano-88'), '00000000-0000-4000-8000-000000000117', 5,
+   'My wife plays. I listen, with great relief. The headphones are for when it is my turn.', now() - interval '7 days'),
+  ('00000000-0000-4000-8000-000000000114', (select id from public.products where slug = 'wizride-city'), '00000000-0000-4000-8000-000000000113', 5,
+   'I ride to work in a kurta and arrive looking like a person.', now() - interval '5 days'),
+  ('00000000-0000-4000-8000-000000000115', (select id from public.products where slug = 'wizwardrobe'), '00000000-0000-4000-8000-000000000123', 5,
+   'Holds a whole season. The carpenter was here for an hour and left no dust.', now() - interval '8 days'),
+  ('00000000-0000-4000-8000-000000000116', (select id from public.products where slug = 'wizflask'), '00000000-0000-4000-8000-000000000109', 5,
+   'Cold water at the top of a hill, five hours later. I have ordered one for each of my runners.', now() - interval '4 days'),
+  ('00000000-0000-4000-8000-000000000117', (select id from public.products where slug = 'wizlift'), '00000000-0000-4000-8000-000000000121', 4,
+   'Solid, quiet, and my plants are safe.', now() - interval '9 days'),
+  ('00000000-0000-4000-8000-000000000118', (select id from public.products where slug = 'wizdrum-kit'), '00000000-0000-4000-8000-000000000114', 4,
+   'Sounds huge. The quiet pads saved my lease.', now() - interval '12 days'),
+  ('00000000-0000-4000-8000-000000000119', (select id from public.products where slug = 'wizblend'), '00000000-0000-4000-8000-000000000111', 5,
+   'Mango season has never been so loud, or so short.', now() - interval '7 days'),
+  ('00000000-0000-4000-8000-000000000120', (select id from public.products where slug = 'wizseat-stool'), '00000000-0000-4000-8000-000000000120', 5,
+   'I make these, so I may be biased. I also sit on one all day.', now() - interval '15 days'),
+  ('00000000-0000-4000-8000-000000000121', (select id from public.products where slug = 'wizseat-stool'), '00000000-0000-4000-8000-000000000116', 5,
+   'Four at the counter. One regular now calls his "the office".', now() - interval '10 days'),
+  ('00000000-0000-4000-8000-000000000122', (select id from public.products where slug = 'wizshades'), '00000000-0000-4000-8000-000000000104', 4,
+   'Light, and they do not leave marks on my nose in wedding photos.', now() - interval '6 days'),
+  ('00000000-0000-4000-8000-000000000123', (select id from public.products where slug = 'wizmat'), '00000000-0000-4000-8000-000000000121', 5,
+   'A terrace in Kerala in May is a slippery place. I did not slip.', now() - interval '11 days'),
+  ('00000000-0000-4000-8000-000000000124', (select id from public.products where slug = 'wizride-carbon'), '00000000-0000-4000-8000-000000000118', 5,
+   'I have built bikes for twenty years and I still walked around this one twice.', now() - interval '10 days'),
+  ('00000000-0000-4000-8000-000000000125', (select id from public.products where slug = 'wizcups'), '00000000-0000-4000-8000-000000000116', 5,
+   'Customers ask if they can buy the cup. I now send them here.', now() - interval '13 days'),
+  ('00000000-0000-4000-8000-000000000126', (select id from public.products where slug = 'wizclock'), '00000000-0000-4000-8000-000000000113', 4,
+   'Silent, readable, done. The kind of design I like.', now() - interval '8 days'),
+  ('00000000-0000-4000-8000-000000000127', (select id from public.products where slug = 'wizfold'), '00000000-0000-4000-8000-000000000105', 5,
+   'Replaced a wallet the size of a sandwich.', now() - interval '6 days'),
+  ('00000000-0000-4000-8000-000000000128', (select id from public.products where slug = 'wizpull-bands'), '00000000-0000-4000-8000-000000000109', 5,
+   'In every race bag I pack. Good knees are made on the living room door.', now() - interval '9 days')
+on conflict do nothing;
+
 -- Community ---------------------------------------------------------------------
 
 insert into public.posts (id, user_id, product_id, title, caption, image_path, created_at) values
@@ -1138,6 +1478,67 @@ insert into public.comments (id, post_id, parent_id, user_id, body, created_at) 
   ('00000000-0000-4000-8000-000000000375', '00000000-0000-4000-8000-000000000218', '00000000-0000-4000-8000-000000000374', '00000000-0000-4000-8000-000000000110', 'Two sides of a man describing trains. I loved it.', now() - interval '19 hours')
 on conflict do nothing;
 
+insert into public.posts (id, user_id, product_id, title, caption, image_path, created_at) values
+  ('00000000-0000-4000-8000-000000000219', '00000000-0000-4000-8000-000000000116', (select id from public.products where slug = 'wizbrew-espresso'), 'The first three cups of the day',
+   'Nine tables, one machine and a queue by eight. The first cup is always for whoever swept the floor.',
+   'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1200&q=75&auto=format&fit=crop', now() - interval '3 hours'),
+  ('00000000-0000-4000-8000-000000000220', '00000000-0000-4000-8000-000000000118', (select id from public.products where slug = 'wizride-trail'), 'Kasauli, slowly',
+   'Sixty kilometres, most of them up. Stopped for parathas twice, which is why it took all day. Sunday ride leaves at six if you are near Chandigarh.',
+   'https://images.unsplash.com/photo-1571188654248-7a89213915f7?w=1200&q=75&auto=format&fit=crop', now() - interval '6 hours'),
+  ('00000000-0000-4000-8000-000000000221', '00000000-0000-4000-8000-000000000122', (select id from public.products where slug = 'wizpack-canvas'), 'Office, Tuesday',
+   'Six guests, nine days, no signal. Everybody was quiet for the last hour before the pass, and it was not because they were tired.',
+   'https://images.unsplash.com/photo-1551632811-561732d1e306?w=1200&q=75&auto=format&fit=crop', now() - interval '12 hours'),
+  ('00000000-0000-4000-8000-000000000222', '00000000-0000-4000-8000-000000000119', (select id from public.products where slug = 'wizfridge-retro'), '4:40 am',
+   'Butter on the counter, trays in the oven, radio on low. By six the whole street smells of it, and that is all the advertising I do.',
+   'https://images.unsplash.com/photo-1483695028939-5bb13f8648b0?w=1200&q=75&auto=format&fit=crop', now() - interval '18 hours'),
+  ('00000000-0000-4000-8000-000000000223', '00000000-0000-4000-8000-000000000117', (select id from public.products where slug = 'wizstrum'), 'Day one hundred',
+   'I promised myself a hundred days before I showed anyone. Three chords, two and a half songs, and fingers like old leather.',
+   'https://images.unsplash.com/photo-1525201548942-d8732f6617a0?w=1200&q=75&auto=format&fit=crop', now() - interval '27 hours'),
+  ('00000000-0000-4000-8000-000000000224', '00000000-0000-4000-8000-000000000121', (select id from public.products where slug = 'wizmat'), 'The bell is the sun',
+   'Terrace class starts when it touches the water. Nobody has ever been late.',
+   'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1200&q=75&auto=format&fit=crop', now() - interval '38 hours'),
+  ('00000000-0000-4000-8000-000000000225', '00000000-0000-4000-8000-000000000120', (select id from public.products where slug = 'wizseat-stool'), 'Everything on the bench',
+   'My father kept eleven tools. I have about forty and still use his eleven. The stool in the shop is made with six of them.',
+   'https://images.unsplash.com/photo-1581783898377-1c85bf937427?w=1200&q=75&auto=format&fit=crop', now() - interval '47 hours'),
+  ('00000000-0000-4000-8000-000000000226', '00000000-0000-4000-8000-000000000123', (select id from public.products where slug = 'wizwardrobe'), 'New season on the rail',
+   'Everything here was made within forty kilometres of the shop. The wardrobe behind it holds the ones I could not part with.',
+   'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=1200&q=75&auto=format&fit=crop', now() - interval '58 hours')
+on conflict do nothing;
+
+insert into public.comments (id, post_id, parent_id, user_id, body, created_at) values
+  ('00000000-0000-4000-8000-000000000377', '00000000-0000-4000-8000-000000000219', null, '00000000-0000-4000-8000-000000000119', 'I am coming for the second cup. I will bring croissants.', now() - interval '2.6 hours'),
+  ('00000000-0000-4000-8000-000000000379', '00000000-0000-4000-8000-000000000219', null, '00000000-0000-4000-8000-000000000103', 'How is the new seal holding?', now() - interval '2 hours'),
+  ('00000000-0000-4000-8000-000000000381', '00000000-0000-4000-8000-000000000220', null, '00000000-0000-4000-8000-000000000109', 'Up is the best direction.', now() - interval '5 hours'),
+  ('00000000-0000-4000-8000-000000000383', '00000000-0000-4000-8000-000000000220', null, '00000000-0000-4000-8000-000000000114', 'Is there a version of this ride that is downhill?', now() - interval '4 hours'),
+  ('00000000-0000-4000-8000-000000000385', '00000000-0000-4000-8000-000000000221', null, '00000000-0000-4000-8000-000000000115', 'Do you need a second drone on the next one? Asking for me.', now() - interval '11 hours'),
+  ('00000000-0000-4000-8000-000000000388', '00000000-0000-4000-8000-000000000221', null, '00000000-0000-4000-8000-000000000107', 'I have an exam in this week. I am looking at this instead.', now() - interval '8 hours'),
+  ('00000000-0000-4000-8000-000000000389', '00000000-0000-4000-8000-000000000222', null, '00000000-0000-4000-8000-000000000106', 'I am a writer. I have seen 4:40 am, but never on purpose.', now() - interval '17 hours'),
+  ('00000000-0000-4000-8000-000000000390', '00000000-0000-4000-8000-000000000222', null, '00000000-0000-4000-8000-000000000111', 'Do you post to Hyderabad?', now() - interval '16 hours'),
+  ('00000000-0000-4000-8000-000000000392', '00000000-0000-4000-8000-000000000223', null, '00000000-0000-4000-8000-000000000110', 'Come to the garage when you are in Chennai. I will record the two and a half.', now() - interval '26 hours'),
+  ('00000000-0000-4000-8000-000000000394', '00000000-0000-4000-8000-000000000223', null, '00000000-0000-4000-8000-000000000101', 'This belongs in the journal. May I call you?', now() - interval '24 hours'),
+  ('00000000-0000-4000-8000-000000000396', '00000000-0000-4000-8000-000000000224', null, '00000000-0000-4000-8000-000000000109', 'Do you take runners who cannot touch their toes?', now() - interval '36 hours'),
+  ('00000000-0000-4000-8000-000000000398', '00000000-0000-4000-8000-000000000225', null, '00000000-0000-4000-8000-000000000112', 'I am restoring a house in Jaipur and I have forty tools and no idea. Which six?', now() - interval '46 hours'),
+  ('00000000-0000-4000-8000-000000003101', '00000000-0000-4000-8000-000000000225', null, '00000000-0000-4000-8000-000000000102', 'This stool is why we started selling furniture at all.', now() - interval '42 hours'),
+  ('00000000-0000-4000-8000-000000003102', '00000000-0000-4000-8000-000000000226', null, '00000000-0000-4000-8000-000000000113', 'That rust colour, please. Do you ship to Kolkata?', now() - interval '56 hours'),
+  ('00000000-0000-4000-8000-000000003104', '00000000-0000-4000-8000-000000000226', null, '00000000-0000-4000-8000-000000000108', 'This is a palette, not a rail.', now() - interval '50 hours')
+on conflict do nothing;
+
+insert into public.comments (id, post_id, parent_id, user_id, body, created_at) values
+  ('00000000-0000-4000-8000-000000000378', '00000000-0000-4000-8000-000000000219', '00000000-0000-4000-8000-000000000377', '00000000-0000-4000-8000-000000000116', 'Then it is a trade, not a queue.', now() - interval '2.2 hours'),
+  ('00000000-0000-4000-8000-000000000380', '00000000-0000-4000-8000-000000000219', '00000000-0000-4000-8000-000000000379', '00000000-0000-4000-8000-000000000116', 'Better than I am. Thank you for posting it so fast.', now() - interval '1.5 hours'),
+  ('00000000-0000-4000-8000-000000000382', '00000000-0000-4000-8000-000000000220', '00000000-0000-4000-8000-000000000381', '00000000-0000-4000-8000-000000000118', 'You would say that. You run it.', now() - interval '4.5 hours'),
+  ('00000000-0000-4000-8000-000000000384', '00000000-0000-4000-8000-000000000220', '00000000-0000-4000-8000-000000000383', '00000000-0000-4000-8000-000000000118', 'Yes. It is the second half.', now() - interval '3.5 hours'),
+  ('00000000-0000-4000-8000-000000000386', '00000000-0000-4000-8000-000000000221', '00000000-0000-4000-8000-000000000385', '00000000-0000-4000-8000-000000000122', 'I need somebody to carry the potatoes.', now() - interval '10 hours'),
+  ('00000000-0000-4000-8000-000000000387', '00000000-0000-4000-8000-000000000221', '00000000-0000-4000-8000-000000000385', '00000000-0000-4000-8000-000000000115', 'I can carry potatoes.', now() - interval '9.5 hours'),
+  ('00000000-0000-4000-8000-000000000391', '00000000-0000-4000-8000-000000000222', '00000000-0000-4000-8000-000000000390', '00000000-0000-4000-8000-000000000119', 'I would, but they would arrive as a different pastry.', now() - interval '15 hours'),
+  ('00000000-0000-4000-8000-000000000393', '00000000-0000-4000-8000-000000000223', '00000000-0000-4000-8000-000000000392', '00000000-0000-4000-8000-000000000117', 'Please give me another hundred days.', now() - interval '25 hours'),
+  ('00000000-0000-4000-8000-000000000395', '00000000-0000-4000-8000-000000000223', '00000000-0000-4000-8000-000000000394', '00000000-0000-4000-8000-000000000117', 'You may. My wife will tell you the honest version.', now() - interval '23 hours'),
+  ('00000000-0000-4000-8000-000000000397', '00000000-0000-4000-8000-000000000224', '00000000-0000-4000-8000-000000000396', '00000000-0000-4000-8000-000000000121', 'Those are my favourite students. They have the furthest to go.', now() - interval '35 hours'),
+  ('00000000-0000-4000-8000-000000000399', '00000000-0000-4000-8000-000000000225', '00000000-0000-4000-8000-000000000398', '00000000-0000-4000-8000-000000000120', 'Saw, plane, chisel, mallet, square, patience.', now() - interval '45 hours'),
+  ('00000000-0000-4000-8000-000000003100', '00000000-0000-4000-8000-000000000225', '00000000-0000-4000-8000-000000000398', '00000000-0000-4000-8000-000000000112', 'I am out of stock on the last one.', now() - interval '44 hours'),
+  ('00000000-0000-4000-8000-000000003103', '00000000-0000-4000-8000-000000000226', '00000000-0000-4000-8000-000000003102', '00000000-0000-4000-8000-000000000123', 'For you, tomorrow.', now() - interval '55 hours')
+on conflict do nothing;
+
 -- Members like about half of what the others post.
 insert into public.post_likes (post_id, user_id)
 select p.id, m.id
@@ -1281,7 +1682,7 @@ Take a photo before and after, and post it in the community. Ananya will count y
   ('00000000-0000-4000-8000-000000000406', 'how-we-choose', 'How a product earns its place on our shelf',
    'We say no to about nine in ten. Here is the test every product goes through before you see it.',
    'Behind the store', array['products'], 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?w=1200&q=75&auto=format&fit=crop', 'Rohan Mehta', now() - interval '34 days',
-   'We could sell a thousand things. We sell eighty-five. Here is how something gets to be one of them.
+   'We could sell a thousand things. We sell a little over a hundred. Here is how something gets to be one of them.
 
 ## Somebody has to live with it
 
@@ -1306,9 +1707,154 @@ Arjun Nair told us our first microphone picked up every horn outside the studio 
 I am planning the summer range now. Tell me what is missing in the community. Vikram Singh has already won me over on silent fan regulators.')
 on conflict do nothing;
 
+insert into public.blog_posts (id, slug, title, excerpt, category, tags, image_url, author_name, published_at, content) values
+  ('00000000-0000-4000-8000-000000000407', 'why-we-sell-kettles', 'Why a gadget shop now sells kettles',
+   'Bicycles, guitars, a very heavy pot. Our shelf has six new departments, and it started with a stool.',
+   'Behind the store', array['products', 'kitchen'], 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=1200&q=75&auto=format&fit=crop', 'Rohan Mehta', now() - interval '5 hours',
+   'Last winter a parcel arrived at the shop with no letter in it. Inside was a wooden stool. Imran Wani had made it in Srinagar and wanted to know if it was good enough.
+
+Sana Qureshi tried to take it apart and could not find a screw. We had been selling phones for seven years and nothing had ever beaten her before.
+
+## The same three questions
+
+We ask the same things about a kettle that we ask about a laptop. Do people want it? Will it last? Can it be mended?
+
+The [WizKettle](/product/wizkettle) has no plug and nothing to break. The [WizRide Colour](/product/wizride-colour) has one gear. The [WizBrew Espresso](/product/wizbrew-espresso) has forty parts, and we stock all forty.
+
+## People who know better than us
+
+I know phones. I do not know bread. So we asked.
+
+- **Rhea Fernandes** bakes in Mangaluru and chose the [WizPot](/product/wizpot) out of nine.
+- **Harpreet Gill** repairs cycles in Chandigarh and sent two of our first three bicycles back.
+- **Siddharth Rao** is learning the guitar at sixty-three and picked the strings.
+
+> If somebody uses a thing every day for a living, listen to them and write it down.
+
+## What we will not do
+
+We will not sell everything. Six new departments, thirty-two new things, and more than two hundred that we said no to.
+
+The first stool is behind the counter in Bengaluru. Sana sits on it.'),
+  ('00000000-0000-4000-8000-000000000408', 'nine-tables', 'Nine tables and one good machine',
+   'Meera Patel opened a café in Ahmedabad with a loan, a lease and no idea how to make coffee. That was three years ago.',
+   'Community', array['coffee', 'small business'], 'https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=1200&q=75&auto=format&fit=crop', 'Maya Iyer', now() - interval '2 days',
+   'Meera Patel used to do the accounts for a cloth merchant. Then the tea stall under the office closed, and Meera took the lease before asking what it would cost.
+
+> I knew numbers. I did not know milk.
+
+## Buy one thing well
+
+The café opened with second-hand furniture and one new machine. Today that is a [WizBrew Espresso](/product/wizbrew-espresso), and it makes about eighty cups a day.
+
+"Everything else can be old," Meera says. "Nobody forgives bad coffee."
+
+## Make it easy to clean
+
+The first chairs were beautiful and took ten minutes each. The [WizSeat Shell](/product/wizseat-shell) takes ten seconds. There are thirty-six of them, and nobody has stayed late to scrub since.
+
+## Let people take a piece home
+
+Customers kept asking about the cups. They are [WizCups](/product/wizcups), thrown by hand, and no two are the same. Regulars have started to ask for theirs by name.
+
+## Three numbers Meera watches
+
+- **Cups before nine.** If that drops, something is wrong at the door.
+- **Minutes at the till.** More than two, and the queue walks away.
+- **Names learned.** One a day. It is up to four hundred.
+
+The chai, for the record, is still better than the wifi.'),
+  ('00000000-0000-4000-8000-000000000409', 'your-first-bicycle', 'Which bicycle should you buy first?',
+   'Harpreet Gill has repaired bicycles in Chandigarh for twenty years. The advice is short, and it is mostly about where you are going.',
+   'Buying guides', array['bicycles'], 'https://images.unsplash.com/photo-1571333250630-f0230c320b6d?w=1200&q=75&auto=format&fit=crop', 'Rohan Mehta', now() - interval '8 days',
+   'Harpreet Gill asks every new customer one question. Not how fast, and not how much. Where?
+
+## To the shop and back
+
+Buy the [WizRide Colour](/product/wizride-colour). One gear means one less thing to mend. Harpreet rents out six of them and complains that they never break.
+
+## To work, in work clothes
+
+Buy the [WizRide City](/product/wizride-city). You sit upright, the mudguards save your trousers, and eight gears are enough for any flyover.
+
+## To places without a road
+
+Buy the [WizRide Trail](/product/wizride-trail). It is heavier and slower, and you will be glad of both when the tarmac ends.
+
+## As fast as possible
+
+Then you do not need this guide, and you know about the [WizRide Carbon](/product/wizride-carbon) already.
+
+## Three things that matter more than the bicycle
+
+- **The height of the saddle.** Your leg should be almost straight at the bottom.
+- **Air.** Press the tyre with a thumb every Sunday. Most bad bicycles are just flat.
+- **A bell.** This is India.
+
+> The best bicycle is the one by the door, not the one in the shed.
+
+The Sunday ride leaves at six. Harpreet says to eat first.'),
+  ('00000000-0000-4000-8000-000000000410', 'guitar-at-sixty-three', 'A hundred days of three chords',
+   'Siddharth Rao ran a bank branch for thirty-one years. On the first morning of retirement, a yellow guitar arrived.',
+   'Community', array['music', 'learning'], 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=1200&q=75&auto=format&fit=crop', 'Maya Iyer', now() - interval '4 days',
+   'Siddharth Rao kept a promise for a hundred days and told nobody except the family, who could hear it.
+
+"I managed a bank for thirty-one years," Siddharth says. "I had forgotten what it is like to be bad at something."
+
+## Ten minutes, not an hour
+
+The rule was ten minutes a day, straight after breakfast. Some days it became an hour. No day was missed.
+
+## Make it easy to start
+
+The [WizStrum](/product/wizstrum) lives on a stand beside the sofa, never in its bag.
+
+> A guitar in a case is furniture. A guitar on a stand is a question.
+
+## Sore fingers are a receipt
+
+They hurt for three weeks and then they did not. Lower strings help, and so does cutting your nails.
+
+## Play with somebody
+
+Siddharth''s wife plays the [WizPiano 88](/product/wizpiano-88), and has done for forty years. They now share one song. It is slow, and it is theirs.
+
+Arjun Nair has offered to record it in Chennai. Siddharth has asked for another hundred days.'),
+  ('00000000-0000-4000-8000-000000000411', 'ten-days-one-bag', 'Ten days in one bag',
+   'Trekking guide Tenzin Dolma packs for the high passes of Ladakh. Most of the list is about what to leave at home.',
+   'Guides', array['travel', 'packing'], 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&q=75&auto=format&fit=crop', 'Sana Qureshi', now() - interval '15 days',
+   'Tenzin Dolma has walked guests over the same passes for eleven years, and can guess the weight of a bag by looking at its owner.
+
+## Start with the bag
+
+Choose a small one. A big bag asks to be filled. Tenzin carries the 22-litre [WizPack Canvas](/product/wizpack-canvas), because rain runs off it and every strap can be replaced.
+
+## Then take half out
+
+- **Two shirts.** One on you, one drying.
+- **One warm layer** you would be happy to sleep in.
+- **Good socks.** Three pairs. This is the place to spend money.
+- **A flask.** The [WizFlask](/product/wizflask) keeps tea hot past noon, and hot tea fixes most problems above 4,000 metres.
+
+## Share the heavy things
+
+One [WizTent](/product/wiztent) sleeps two and weighs 2.1 kg. Split it, and each of you carries a bag of sugar.
+
+## Charge before you go
+
+Cold empties a battery fast. Sleep with your phone inside your jacket and switch it off until you need it.
+
+> Nobody has ever thanked me for bringing more.
+
+## Leave this at home
+
+Jeans, a hairdryer and a plan for every hour. Tenzin has seen all three on the same person.')
+on conflict do nothing;
+
 -- The shop has grown since that story was first added.
-update public.blog_posts set content = replace(content, 'We sell fifty-five.', 'We sell eighty-five.')
-where slug = 'how-we-choose' and content like '%We sell fifty-five.%';
+update public.blog_posts
+set content = replace(replace(content, 'We sell fifty-five.', 'We sell a little over a hundred.'), 'We sell eighty-five.', 'We sell a little over a hundred.')
+where slug = 'how-we-choose';
 
 -- Careers -----------------------------------------------------------------------
 
@@ -1352,7 +1898,7 @@ cross join public.profiles u
 cross join public.roles r
 where u.id::text like '00000000-0000-4000-8000-%'
   and abs(hashtext(r.name || p.slug || u.id::text)) % 100 < 12 + abs(hashtext(p.slug)) % 45 + case when p.is_featured then 25 else 0 end
-  and not exists (select 1 from public.analytics_events where params ->> 'sample' = 'true' and path like '/product/%');
+  and not exists (select 1 from public.analytics_events where params ->> 'sample' = 'true' and path = '/product/' || p.slug);
 
 insert into public.analytics_events (name, params, path, user_id, created_at)
 select 'page_view', '{"sample": true}', case (abs(hashtext(c.id::text || u.id::text)) % 10)

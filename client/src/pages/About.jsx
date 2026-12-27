@@ -118,7 +118,7 @@ const About = () => {
           <div className="shell relative z-10 pb-[calc(var(--dock-space)+1rem)]">
             <h1 className="display max-w-[9ch] animate-open text-[min(clamp(3.4rem,10.5vw,10rem),max(3rem,(100svh-28rem)/2.8))]">We only sell what we can fix</h1>
             <p className="mt-6 max-w-[32rem] animate-rise text-lg leading-relaxed sm:text-xl">
-              {storeName} is a small shop in Bengaluru for phones, computers, sound, cameras and the smart home. We live with everything first, take it apart, and keep the parts.
+              {storeName} is a small shop in Bengaluru for things you use every day, from phones to kettles and guitars. We live with everything first, take it apart, and keep the parts.
             </p>
             <div className="mt-7 flex animate-rise flex-wrap gap-2 [animation-delay:80ms]">
               <Button to="/shop">See what made it</Button>

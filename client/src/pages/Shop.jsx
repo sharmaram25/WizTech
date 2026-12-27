@@ -141,7 +141,8 @@ const Shop = () => {
         ))}
       </div>
 
-      <div ref={results}>
+      {/* The browser must not follow a card to its new place. The effect above decides where the page goes. */}
+      <div ref={results} className="[overflow-anchor:none]">
         {error && !data ? (
           <LoadError what="Products" onRetry={reload} />
         ) : !data ? (

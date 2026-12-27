@@ -37,7 +37,7 @@ It is a working demo for businesses that want a store of their own. Change the n
 
 | | |
 | --- | --- |
-| **Shop** | 85 products in 10 categories, instant search, filters, sale prices, live stock, reviews |
+| **Shop** | 117 products in 16 categories, from phones to kettles and guitars, instant search, filters, sale prices, live stock, reviews |
 | **Bag and checkout** | A bag that follows you across devices, a wishlist, and a delivery day for any PIN code. Indian addresses, PIN codes, GST, and a choice of UPI, card or cash on delivery |
 | **Community** | Photo posts, likes and threaded comments. A post about a product shows up on that product's page |
 | **Journal and careers** | Stories that link to the products in them, and job openings people can apply for |

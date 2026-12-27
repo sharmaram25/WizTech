@@ -53,7 +53,7 @@ const Careers = () => {
   return (
     <div className="shell pt-4">
       <h1 className="display text-[clamp(3rem,11vw,10rem)]">Work with us</h1>
-      <p className="mb-10 mt-6 max-w-[34rem] text-lg text-mute">A small team in Bengaluru that tests, repairs, photographs and argues about gadgets for a living.</p>
+      <p className="mb-10 mt-6 max-w-[34rem] text-lg text-mute">A small team in Bengaluru that tests, repairs, photographs and argues about good things for a living.</p>
 
       {error ? (
         <LoadError what="Jobs" onRetry={reload} />
